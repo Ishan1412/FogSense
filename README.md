@@ -79,7 +79,7 @@ Run `bash run-local.sh` from this directory on Ubuntu with Python 3.12 and venv.
 
 Show the SAM build output in the recording. With Docker available, SAM emulates API Gateway and Lambda at http://127.0.0.1:3000/ and prints invocation logs. If Docker is inaccessible, the script runs the SAM-built files using Python at http://127.0.0.1:8080/ instead. Use `bash run-local.sh --python` to skip Docker and the runtime image download. In that mode describe SAM as the build tool, with Python serving the app. Verify the Server caption. Stop with Ctrl+C.
 
-This workflow has no deployment step. FogSense.json is an optional cloud template and is unused here.
+This workflow has no deployment step. Run `python3 package_demo.py` to generate the optional `FogSense.json` cloud template locally. Git ignores the generated file.
 
 ## Single-photo classifier
 
@@ -91,7 +91,7 @@ The app embeds a regularized linear discriminant analysis model trained on the F
 | Validation | 351–425 | 225 | 198 | 88.0% |
 | Test | 426–500 | 225 | 192 | 85.3% |
 
-Test macro F1 was 0.851. A two-threshold dark-pixel baseline fitted on the same training split scored 154/225 (68.4%). The earlier archive.zip used different labels and was excluded. Keep its train_baseline.py and baseline.json for comparison only.
+Test macro F1 was 0.851. A two-threshold dark-pixel baseline fitted on the same training split scored 154/225 (68.4%). The earlier archive.zip used different labels and was excluded. That separate experiment is preserved in Git history at commit `3b00bd7`.
 
 Rows show the true label and columns show the predicted label.
 

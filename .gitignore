@@ -8,3 +8,8 @@ __pycache__/
 archive*.zip
 .fog-cache/
 test-photos/
+
+# Generated cloud template and retired photo experiment
+/FogSense.json
+/baseline.json
+/train_baseline.py

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.aws/
+.aws-sam/
+.env*
+.venv/
+
+archive*.zip
+.fog-cache/
+test-photos/

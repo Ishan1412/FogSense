@@ -31,6 +31,67 @@ function mountConnections(){
  function serviceOptions(el,items,choice){
   populate($(el),items.map(r=>[r.train+'-'+r.start,fmt(r)]),choice)
  }
+ const local=['127.0.0.1','localhost'].includes(location.hostname)
+ let revision=0
+ function configureBoard(){
+  revision++
+  const code=Object.hasOwn(boardCodes,$('nrChange').value)&&boardCodes[$('nrChange').value]
+  $('onlineRail').hidden=example
+  $('cloudAccess').hidden=local||location.protocol!=='https:'
+  $('boardLabel').textContent=code?'RailRadar · '+code:'Timetable only'
+  $('boardReply').textContent=''
+  $('boardCheck').disabled=!code||location.protocol==='file:'
+  $('mailOn').disabled=!code
+  $('boardInfo').textContent=!code?'This station has no live board mapping. Enter an update below.':
+   location.protocol==='file:'?'Open FogSense from its server to check train updates.':
+   local?'Check both trains in the last hour before departure. Email watches run on AWS.':
+   'One private watch per deployment. We check every five minutes in the last hour before departure and email changes to the confirmed inbox. Closing this tab won’t stop it.'
+ }
+ function tripData(){
+  return {date:day.value,from:first().from,via:first().to,to:second().to,first:keyOf(first()),second:keyOf(second()),
+   minimum:$('walkMin').valueAsNumber,maximum:$('walkMax').valueAsNumber}
+ }
+ async function boardAction(action){
+  const version=++revision,trip=tripData(),reply=$('boardReply')
+  if(!local&&!$('watchCode').value){reply.textContent='Enter the owner’s private watch code.';return}
+  reply.textContent='Checking…'
+  try{
+   const path=location.pathname.replace(/\/?$/,'/')+'watch'
+   const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Watch-Code':$('watchCode').value},
+    body:JSON.stringify({action,trip}),redirect:'error',signal:AbortSignal.timeout(25000)})
+   const result=await r.json()
+   if(version!==revision)return
+   if(!result.detail)throw Error()
+   reply.textContent=(action==='start'&&r.ok?'Email watch saved. ':'')+result.detail
+   if(r.ok&&['start','check'].includes(action)&&['firstCancelled','departed','cancelled'].includes(result.level)){
+    if(result.level==='cancelled'){
+     $('cancel').checked=true
+     if(Number.isInteger(result.delay))$('nrDelay').value=result.delay
+     $('age').value=Math.max(0,Math.floor((Date.now()-result.stamp)/60000))
+     apply(true,'RailRadar board')
+    }else{
+     report=null;watch=false;$('watch').textContent='Desktop alerts'
+     $('nrAlert').className='signal miss'
+     $('signalHeading').textContent=result.level==='departed'?'Your connection has left':'First train cancelled'
+     $('signalTag').textContent='RailRadar board';$('signalDetail').textContent=result.detail
+     $('signalAdvice').textContent='Confirm at the station or enter a newer update.'
+     for(const id of ['gap','eta','ready','dep','backups','backupHint','saved'])$(id).textContent=''
+     summary=result.detail
+    }
+    return
+   }
+   if(!r.ok||!['start','check'].includes(action)||!Number.isInteger(result.delay)||!result.stamp||
+     ['unknown','departed','firstCancelled'].includes(result.level))return
+   const age=Math.max(0,Math.floor((Date.now()-result.stamp)/60000))
+   if(age>=20||!result.secondLive)return
+   $('nrDelay').value=result.delay;$('age').value=age;$('cancel').checked=result.cancelled
+   apply(true,'RailRadar board')
+  }catch{
+   if(version===revision)reply.textContent='Could not confirm the request. Check watch status or enter an update below.'
+  }
+ }
+ for(const [id,action] of Object.entries({boardCheck:'check',mailOn:'start',mailOff:'stop',mailStatus:'status'}))
+  $(id).onclick=()=>boardAction(action)
  function setup(stage=0,defaults=false){
   const from=$('nrFrom'),via=$('nrChange'),to=$('nrTo')
   if(stage<=0){
@@ -55,7 +116,7 @@ function mountConnections(){
    serviceOptions('nrSecond',secondList,example&&defaults?'64406-560':keyOf(practical))
   }
   report=null;events=[];lastLevel='';dirty=false;watch=false
-  $('watch').textContent='Enable alerts'
+  $('watch').textContent='Desktop alerts'
   $('nrDelay').value=example?30:0;$('age').value=example?12:0
   $('cancel').checked=false
   $('saved').textContent=''
@@ -64,15 +125,16 @@ function mountConnections(){
   $('myRail').setAttribute('aria-pressed',String(!example))
   $('nrContext').textContent=example?'Real timetable, sample delay. Try changing the delay below.':'Choose your first train, then your connection. +1d means the next day.'
   $('scenarios').hidden=!example
-  $('updateCaption').textContent=example?'Try a different delay or change how long the walk takes.':'Check NTES for the latest delay, then enter it here.'
+  $('updateCaption').textContent=example?'Try a different delay or change how long the walk takes.':'Use the station check above or enter a delay manually.'
   invalidateWeather()
   $('watch').disabled=example
   const ok=Boolean(one&&second())
   $('nrActive').hidden=!ok;$('nrEmpty').hidden=ok
   $('nrEmpty').textContent=rows.length?'No connecting service within 24 hours. Try a different train or interchange.':'Choose a date in the loaded timetable range.'
+  configureBoard()
   if(ok)apply(example)
  }
- function apply(confirmed=true){
+ function apply(confirmed=true,source='Your update'){
   const [delay,age,minimum,maximum]=['nrDelay','age','walkMin','walkMax'].map(id=>$(id).valueAsNumber)
   if(![delay,age,minimum,maximum].every(Number.isInteger)||minimum>maximum||
     ['nrDelay','age','walkMin','walkMax'].some(id=>!$(id).validity.valid)){
@@ -84,7 +146,7 @@ function mountConnections(){
   for(const choice of $('scenarios').querySelectorAll('button')){
    choice.setAttribute('aria-pressed',String(!$('cancel').checked&&delay===+choice.dataset.delay&&age===+choice.dataset.age))
   }
-  report={delay,age,minimum,maximum,cancelled:$('cancel').checked,stamp:Date.now(),confirmed}
+  report={source,delay,age,minimum,maximum,cancelled:$('cancel').checked,stamp:Date.now(),confirmed}
   $('saved').textContent=example?'Switch to My journey to turn on alerts.':confirmed?'Update recorded in this tab. Enter a new report when the delay changes.':'These are scheduled times. Add a delay to update your plan.'
   renderWatch()
  }
@@ -97,7 +159,7 @@ function mountConnections(){
   const {level,eta,ready,allowance,slack}=risk
   const backups=backupServices(index.options(rows,two.from,two.to,two.start+1,two.start+1441,one.train),two,risk)
   const title=!report.confirmed&&level==='room'?'There’s time on the timetable':levels[level]
-  $('signalTag').textContent=(example?'Example · '+time(now)+' IST':report.confirmed?'Your update':'Timetable only')+(report.confirmed?' · Updated '+age+' min ago':' · No live updates')
+  $('signalTag').textContent=(example?'Example · '+time(now)+' IST':report.confirmed?report.source:'Timetable only')+(report.confirmed?' · Updated '+age+' min ago':' · No live updates')
   $('nrAlert').className='signal '+level
   $('signalHeading').textContent=title
   $('ticketStation').textContent=station(one.to)
@@ -141,7 +203,7 @@ function mountConnections(){
  $('myRail').onclick=()=>{example=false;day.value=currentDay();setup(0,true)}
  $('report').onclick=()=>apply()
  for(const id of ['nrDelay','age','walkMin','walkMax','cancel'])$(id).oninput=()=>{
-  dirty=true;$('saved').textContent='Press Apply update to recalculate. The previous result is still shown.'
+  revision++;dirty=true;$('saved').textContent='Press Apply update to recalculate. The previous result is still shown.'
  }
  $('scenarios').onclick=e=>{
   if(e.target.dataset.delay===undefined)return
@@ -149,7 +211,7 @@ function mountConnections(){
  }
  $('watch').onclick=async()=>{
   if(example||!report?.confirmed||dirty){$('saved').textContent='Choose My journey and apply a delay report before enabling alerts.';return}
-  if(watch){watch=false;$('watch').textContent='Enable alerts';$('saved').textContent='Desktop alerts off.';return}
+  if(watch){watch=false;$('watch').textContent='Desktop alerts';$('saved').textContent='Desktop alerts off.';return}
   const old=report
   try{
    if(!window.Notification||await Notification.requestPermission()!=='granted')throw Error()
@@ -162,7 +224,7 @@ function mountConnections(){
  }
  $('stationWeather').onclick=async()=>{
   const id=++weatherId,one=first(),[place,latitude,longitude]=feed.stops[one.to]
-  const when=one.arrive+report.delay
+  const when=one.arrive+(report?.delay||0)
   const stamp=new Date(Date.parse(day.value+'T00:00Z')+Math.floor(when/60)*3600000).toISOString().slice(0,16)
   $('stationWeather').disabled=true;$('wxNote').textContent='Checking '+place+'…'
   try{

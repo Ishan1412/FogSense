@@ -24,5 +24,9 @@ if command -v docker >/dev/null && docker info >/dev/null 2>&1 && [[ "${1:-}" !=
     if sam local start-api --template "$work/build/template.yaml" --host 127.0.0.1 --port 3000; then exit 0; fi
     echo "SAM local API failed to start."
 fi
+# Only the local Python fallback needs the Node station lookup bridge.
+mkdir -p "$work/build/FogSense/transit"
+cp alerts.js "$work/build/FogSense/"
+cp transit/{connections.js,suburban.json} "$work/build/FogSense/transit/"
 echo "Using the SAM build with the Python server at http://127.0.0.1:8080/ (no Lambda emulation)"
 exec python3.12 "$work/build/FogSense/app.py"

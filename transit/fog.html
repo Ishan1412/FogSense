@@ -18,6 +18,17 @@
  </article>
  <div id="nrEmpty" role="status" hidden></div>
  <div id="nrActive">
+  <article id="onlineRail" hidden>
+   <div class="row"><h3>Track my connection</h3><small id="boardLabel"></small></div>
+   <p id="boardInfo"></p>
+   <div id="cloudAccess" class="row">
+    <label>Private watch code<input type="password" id="watchCode" autocomplete="off" maxlength="100" placeholder="Deployment owner only"></label>
+    <button id="mailOn" class="dark">Start email watch</button>
+    <button id="mailStatus">Watch status</button>
+    <button id="mailOff">Stop email watch</button>
+   </div>
+   <div class="row"><button id="boardCheck">Check station now</button><small id="boardReply" role="status"></small></div>
+  </article>
   <div id="nrAlert" class="signal tight" aria-live="polite">
    <div>
     <div class="eyebrow" id="signalTag"></div>
@@ -43,7 +54,7 @@
      <label>Longest walk (min)<input id="walkMax" type="number" min="1" max="120" value="15"></label>
     </div>
     <label class="check"><input type="checkbox" id="cancel"> Connecting train reported cancelled</label>
-    <div class="row"><button id="report" class="dark">Apply update</button><button id="watch">Enable alerts</button></div>
+    <div class="row"><button id="report" class="dark">Apply update</button><button id="watch">Desktop alerts</button></div>
     <small id="saved" role="status"></small>
    </article>
    <article>
@@ -59,7 +70,7 @@
  <details><summary>When will I get a warning?</summary>
   <p>Enter the latest delay yourself. We use the scheduled departure for your second train, even if it’s also running late.</p>
   <p>We allow your longer platform walk plus 5 minutes for every 10 minutes since the last report, capped at 20 minutes. We warn if less than 5 minutes remain, or if the report is at least 20 minutes old. If even the shortest walk reaches the platform at or after departure, we flag a likely miss. These estimates are a guide.</p>
-  <p>We suggest up to three later suburban trains in the next 24 hours, allowing five minutes to board. Keep this tab open for alerts. We’ll only notify you when the risk changes.</p>
+  <p>We suggest up to three later suburban trains in the next 24 hours, allowing five minutes to board. Keep this tab open for desktop alerts. A configured email watch runs independently. We’ll only notify you when the risk changes.</p>
  </details>
  <footer>Community timetable · <a href="https://github.com/reclaimchennai/India_GTFS/tree/main/delhi" target="_blank" rel="noopener">India GTFS / Northern Railway suburban services</a> · 4 Dec 2026 – 4 Dec 2027. Times in IST. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather by Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. The weather button shares only station coordinates.</footer>
 </div>

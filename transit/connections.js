@@ -15,7 +15,7 @@ function suburbanIndex(feed){
      if(start<0||start>=4320)continue
      for(let j=i+1;j<seq.length;j++){
       const arrive=seq[j][1]+1440*shift
-      if(seq[i][0]!==seq[j][0]&&arrive>start)rows.push({train,from:seq[i][0],to:seq[j][0],start,arrive})
+      if(seq[i][0]!==seq[j][0]&&arrive>start)rows.push({train,serviceDate:day,from:seq[i][0],to:seq[j][0],start,arrive})
      }
     }
    }
@@ -50,4 +50,10 @@ function transferRisk({arrival,departure,delay,age,minimum,maximum,now,cancelled
 function backupServices(rows,booked,risk){
  return rows.filter(r=>r.start>booked.start&&r.start>=risk.ready+5&&r.start<booked.start+1441).slice(0,3)
 }
-if(typeof module!=='undefined')module.exports={suburbanIndex,transferRisk,backupServices}
+// Only match unambiguous railway stations, never a nearby Metro station.
+const boardCodes=Object.freeze({
+ old_delhi:'DLI',new_delhi:'NDLS',ghaziabad:'GZB',hazrat_nizamuddin:'NZM',
+ shakur_basti:'SSB',tilak_bridge:'TKJ',sonipat:'SNP',sahibabad:'SBB',
+ adarsh_nagar:'ANDI',patel_nagar:'PTNR',sadar_bazar:'DSB'
+})
+if(typeof module!=='undefined')module.exports={boardCodes,suburbanIndex,transferRisk,backupServices}

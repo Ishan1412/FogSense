@@ -182,50 +182,89 @@ td.focus{box-shadow:inset 0 0 0 1px currentColor}
 }
 /* end metro.css */
 /* fog.css */
-.fogFields,.fogGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.pair,.fogGrid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:15px}
-.signal{display:grid;grid-template-columns:1.2fr 1fr;align-items:stretch;padding:0;overflow:hidden}
-.signal>div{padding:22px var(--pad)}
-.signal.room{background:#384e3b}
-.signal.miss,.signal.cancelled{background:#8c291b}
-#signalAdvice{color:var(--gold);margin-top:8px;font-weight:bold;font-size:15px}
-.ticket{background:#f6e5c5;color:var(--ink);display:flex;justify-content:center;flex-direction:column;position:relative;border-left:2px dashed #ba916a}
-.ticket:before,.ticket:after{content:"";background:var(--paper);position:absolute;left:-10px;top:-9px;width:18px;height:18px;border-radius:50%}
-.ticket:after{top:auto;bottom:-9px}
-#ticketStation{font-size:17px;font-weight:bold}
-#gap{color:var(--wine);font-weight:800}
-.room #gap{color:#384e3b}
-.timeline{display:flex;justify-content:space-between;align-items:center;margin:12px 0;border-top:1px solid #d7bf9c;padding-top:10px}
-.timeline span{color:#96724c;font-size:21px}
-.timeline strong{font-size:23px;letter-spacing:-.04em}
-.ticket small{color:#64513d;font-size:13px}
-.fogGrid p{margin:9px 0 14px;color:var(--muted)}
-#scenarios button{padding:10px 5px;font-size:13px}
-.check{display:flex;gap:7px;align-items:center;margin:17px 0;font-weight:400}
-.check input{width:16px;height:16px}
-#saved:not(:empty),#backups{margin:12px 0}
-.backup{padding:11px 0;border-top:1px solid var(--line)}
-.backup b{color:var(--red)}
-.backup span{font-size:17px;font-weight:bold}
-#history{margin-top:18px;font-weight:bold}
-#history small{margin-top:4px;font-weight:400}
-.stationWeather{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0;font-size:14px;color:var(--muted)}
-@media(max-width:940px){
- .fogFields:not(.pair){grid-template-columns:1fr 1fr}
- .signal{grid-template-columns:1fr 1fr}
- .timeline strong{font-size:19px}
-}
-@media(max-width:760px){
- .fogGrid,.signal{grid-template-columns:1fr}
- .signal>div{padding:var(--pad)}
- .ticket{border:0;border-top:2px dashed #ba916a}
- .ticket:after{top:-10px;left:auto;right:-9px}
- .fogFields{gap:12px}
- #scenarios{display:grid;grid-template-columns:repeat(2,1fr)}
- #scenarios button{border:1px solid var(--edge)}
- #nrFirst,#nrSecond{font-size:15px}
- #fog>article .pair{grid-template-columns:1fr}
-}
+<div id="fog">
+<div class="intro"><div><h1>Will I catch my next train?</h1><p>Pick your two trains and see how much time you’ll have to change platforms.</p></div><svg class="scene" viewBox="0 0 600 174" aria-hidden="true"><use href="#delhi"/></svg></div>
+ <article>
+  <div class="toolbar">
+   <div class="switch"><button id="sampleRail" aria-pressed="true">Try example</button><button id="myRail" aria-pressed="false">My journey</button></div>
+   <small id="nrContext"></small>
+  </div>
+  <div class="fogFields">
+   <label>Travel date<input id="boardDate" type="date"></label>
+   <label>From<select id="nrFrom"></select></label>
+   <label>Change at<select id="nrChange"></select></label>
+   <label>Destination<select id="nrTo"></select></label>
+  </div>
+  <div class="fogFields pair">
+   <label>First train<select id="nrFirst"></select></label>
+   <label>Connecting train<select id="nrSecond"></select></label>
+  </div>
+ </article>
+ <div id="nrEmpty" role="status" hidden></div>
+ <div id="nrActive">
+  <article id="onlineRail" hidden>
+   <div class="row"><h3>Track my connection</h3><small id="boardLabel"></small></div>
+   <p id="boardInfo"></p>
+   <div id="cloudAccess" class="row">
+    <label>Private watch code<input type="password" id="watchCode" autocomplete="off" maxlength="100" placeholder="Deployment owner only"></label>
+    <button id="mailOn" class="dark">Start email watch</button>
+    <button id="mailStatus">Watch status</button>
+    <button id="mailOff">Stop email watch</button>
+   </div>
+   <div class="row"><button id="boardCheck">Check station now</button><small id="boardReply" role="status"></small></div>
+  </article>
+  <div id="nrAlert" class="signal tight" aria-live="polite">
+   <div>
+    <div class="eyebrow" id="signalTag"></div>
+    <h2 id="signalHeading"></h2>
+    <p id="signalDetail"></p>
+    <small id="signalAdvice"></small>
+   </div>
+   <div class="ticket">
+    <div class="row"><span id="ticketStation"></span><b id="gap"></b></div>
+    <div class="timeline"><div><small>Arrival</small><strong id="eta"></strong></div><span>→</span><div><small>At platform</small><strong id="ready"></strong></div><span>→</span><div><small>Departure</small><strong id="dep"></strong></div></div>
+    <small>Platform time includes the longer walk and any extra margin.</small>
+   </div>
+  </div>
+  <div class="fogGrid">
+   <article>
+    <div class="row"><h3>Train update</h3><a href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener">Check NTES ↗</a></div>
+    <p id="updateCaption"></p>
+    <div id="scenarios" class="switch"><button data-delay="0" data-age="0">On time</button><button data-delay="0" data-age="20">Old update</button><button data-delay="30" data-age="12">30 min late</button><button data-delay="45" data-age="2">45 min late</button></div>
+    <div class="fogFields pair">
+     <label>Arrival delay (min)<input id="nrDelay" type="number" min="-60" max="720" value="30"></label>
+     <label>Update age (min)<input id="age" type="number" min="0" max="720" value="12"></label>
+     <label>Shortest walk (min)<input id="walkMin" type="number" min="1" max="90" value="5"></label>
+     <label>Longest walk (min)<input id="walkMax" type="number" min="1" max="120" value="15"></label>
+    </div>
+    <label class="check"><input type="checkbox" id="cancel"> Connecting train reported cancelled</label>
+    <div class="row"><button id="report" class="dark">Apply update</button><button id="watch">Desktop alerts</button></div>
+    <small id="saved" role="status"></small>
+   </article>
+   <article>
+    <div class="row"><h3>Later trains</h3><button id="copyRail">Copy plan</button></div>
+    <p id="backupHint"></p>
+    <div id="backups"></div>
+    <small>Check the platform, running status and your ticket before boarding.</small>
+    <div id="history"></div>
+   </article>
+  </div>
+  <div class="stationWeather"><button id="stationWeather">Check station weather</button><span id="wxNote">The forecast won’t change your train times.</span></div>
+ </div>
+ <details><summary>When will I get a warning?</summary>
+  <p>Enter the latest delay yourself. We use the scheduled departure for your second train, even if it’s also running late.</p>
+  <p>We allow your longer platform walk plus 5 minutes for every 10 minutes since the last report, capped at 20 minutes. We warn if less than 5 minutes remain, or if the report is at least 20 minutes old. If even the shortest walk reaches the platform at or after departure, we flag a likely miss. These estimates are a guide.</p>
+  <p>We suggest up to three later suburban trains in the next 24 hours, allowing five minutes to board. Keep this tab open for desktop alerts. A configured email watch runs independently. We’ll only notify you when the risk changes.</p>
+ </details>
+ <footer>Community timetable · <a href="https://github.com/reclaimchennai/India_GTFS/tree/main/delhi" target="_blank" rel="noopener">India GTFS / Northern Railway suburban services</a> · 4 Dec 2026 – 4 Dec 2027. Times in IST. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather by Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. The weather button shares only station coordinates.</footer>
+</div>
+
+#onlineRail{margin:14px 0}
+#onlineRail .row{flex-wrap:wrap;gap:10px}
+#onlineRail p{color:var(--muted);margin:8px 0 14px}
+#cloudAccess{align-items:end;margin-bottom:14px}
+#cloudAccess label,#boardReply{flex:1 1 210px}
+#boardReply{line-height:1.5}
 /* end fog.css */
 </style>
 <main>
@@ -309,6 +348,17 @@ td.focus{box-shadow:inset 0 0 0 1px currentColor}
  </article>
  <div id="nrEmpty" role="status" hidden></div>
  <div id="nrActive">
+  <article id="onlineRail" hidden>
+   <div class="row"><h3>Track my connection</h3><small id="boardLabel"></small></div>
+   <p id="boardInfo"></p>
+   <div id="cloudAccess" class="row">
+    <label>Private watch code<input type="password" id="watchCode" autocomplete="off" maxlength="100" placeholder="Deployment owner only"></label>
+    <button id="mailOn" class="dark">Start email watch</button>
+    <button id="mailStatus">Watch status</button>
+    <button id="mailOff">Stop email watch</button>
+   </div>
+   <div class="row"><button id="boardCheck">Check station now</button><small id="boardReply" role="status"></small></div>
+  </article>
   <div id="nrAlert" class="signal tight" aria-live="polite">
    <div>
     <div class="eyebrow" id="signalTag"></div>
@@ -334,7 +384,7 @@ td.focus{box-shadow:inset 0 0 0 1px currentColor}
      <label>Longest walk (min)<input id="walkMax" type="number" min="1" max="120" value="15"></label>
     </div>
     <label class="check"><input type="checkbox" id="cancel"> Connecting train reported cancelled</label>
-    <div class="row"><button id="report" class="dark">Apply update</button><button id="watch">Enable alerts</button></div>
+    <div class="row"><button id="report" class="dark">Apply update</button><button id="watch">Desktop alerts</button></div>
     <small id="saved" role="status"></small>
    </article>
    <article>
@@ -350,7 +400,7 @@ td.focus{box-shadow:inset 0 0 0 1px currentColor}
  <details><summary>When will I get a warning?</summary>
   <p>Enter the latest delay yourself. We use the scheduled departure for your second train, even if it’s also running late.</p>
   <p>We allow your longer platform walk plus 5 minutes for every 10 minutes since the last report, capped at 20 minutes. We warn if less than 5 minutes remain, or if the report is at least 20 minutes old. If even the shortest walk reaches the platform at or after departure, we flag a likely miss. These estimates are a guide.</p>
-  <p>We suggest up to three later suburban trains in the next 24 hours, allowing five minutes to board. Keep this tab open for alerts. We’ll only notify you when the risk changes.</p>
+  <p>We suggest up to three later suburban trains in the next 24 hours, allowing five minutes to board. Keep this tab open for desktop alerts. A configured email watch runs independently. We’ll only notify you when the risk changes.</p>
  </details>
  <footer>Community timetable · <a href="https://github.com/reclaimchennai/India_GTFS/tree/main/delhi" target="_blank" rel="noopener">India GTFS / Northern Railway suburban services</a> · 4 Dec 2026 – 4 Dec 2027. Times in IST. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather by Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. The weather button shares only station coordinates.</footer>
 </div>
@@ -1265,7 +1315,7 @@ function suburbanIndex(feed){
      if(start<0||start>=4320)continue
      for(let j=i+1;j<seq.length;j++){
       const arrive=seq[j][1]+1440*shift
-      if(seq[i][0]!==seq[j][0]&&arrive>start)rows.push({train,from:seq[i][0],to:seq[j][0],start,arrive})
+      if(seq[i][0]!==seq[j][0]&&arrive>start)rows.push({train,serviceDate:day,from:seq[i][0],to:seq[j][0],start,arrive})
      }
     }
    }
@@ -1300,7 +1350,13 @@ function transferRisk({arrival,departure,delay,age,minimum,maximum,now,cancelled
 function backupServices(rows,booked,risk){
  return rows.filter(r=>r.start>booked.start&&r.start>=risk.ready+5&&r.start<booked.start+1441).slice(0,3)
 }
-if(typeof module!=='undefined')module.exports={suburbanIndex,transferRisk,backupServices}
+// Only match unambiguous railway stations, never a nearby Metro station.
+const boardCodes=Object.freeze({
+ old_delhi:'DLI',new_delhi:'NDLS',ghaziabad:'GZB',hazrat_nizamuddin:'NZM',
+ shakur_basti:'SSB',tilak_bridge:'TKJ',sonipat:'SNP',sahibabad:'SBB',
+ adarsh_nagar:'ANDI',patel_nagar:'PTNR',sadar_bazar:'DSB'
+})
+if(typeof module!=='undefined')module.exports={boardCodes,suburbanIndex,transferRisk,backupServices}
 /* end connections.js */
 /* watch.js */
 function mountConnections(){
@@ -1336,6 +1392,67 @@ function mountConnections(){
  function serviceOptions(el,items,choice){
   populate($(el),items.map(r=>[r.train+'-'+r.start,fmt(r)]),choice)
  }
+ const local=['127.0.0.1','localhost'].includes(location.hostname)
+ let revision=0
+ function configureBoard(){
+  revision++
+  const code=Object.hasOwn(boardCodes,$('nrChange').value)&&boardCodes[$('nrChange').value]
+  $('onlineRail').hidden=example
+  $('cloudAccess').hidden=local||location.protocol!=='https:'
+  $('boardLabel').textContent=code?'RailRadar · '+code:'Timetable only'
+  $('boardReply').textContent=''
+  $('boardCheck').disabled=!code||location.protocol==='file:'
+  $('mailOn').disabled=!code
+  $('boardInfo').textContent=!code?'This station has no live board mapping. Enter an update below.':
+   location.protocol==='file:'?'Open FogSense from its server to check train updates.':
+   local?'Check both trains in the last hour before departure. Email watches run on AWS.':
+   'One private watch per deployment. We check every five minutes in the last hour before departure and email changes to the confirmed inbox. Closing this tab won’t stop it.'
+ }
+ function tripData(){
+  return {date:day.value,from:first().from,via:first().to,to:second().to,first:keyOf(first()),second:keyOf(second()),
+   minimum:$('walkMin').valueAsNumber,maximum:$('walkMax').valueAsNumber}
+ }
+ async function boardAction(action){
+  const version=++revision,trip=tripData(),reply=$('boardReply')
+  if(!local&&!$('watchCode').value){reply.textContent='Enter the owner’s private watch code.';return}
+  reply.textContent='Checking…'
+  try{
+   const path=location.pathname.replace(/\/?$/,'/')+'watch'
+   const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Watch-Code':$('watchCode').value},
+    body:JSON.stringify({action,trip}),redirect:'error',signal:AbortSignal.timeout(25000)})
+   const result=await r.json()
+   if(version!==revision)return
+   if(!result.detail)throw Error()
+   reply.textContent=(action==='start'&&r.ok?'Email watch saved. ':'')+result.detail
+   if(r.ok&&['start','check'].includes(action)&&['firstCancelled','departed','cancelled'].includes(result.level)){
+    if(result.level==='cancelled'){
+     $('cancel').checked=true
+     if(Number.isInteger(result.delay))$('nrDelay').value=result.delay
+     $('age').value=Math.max(0,Math.floor((Date.now()-result.stamp)/60000))
+     apply(true,'RailRadar board')
+    }else{
+     report=null;watch=false;$('watch').textContent='Desktop alerts'
+     $('nrAlert').className='signal miss'
+     $('signalHeading').textContent=result.level==='departed'?'Your connection has left':'First train cancelled'
+     $('signalTag').textContent='RailRadar board';$('signalDetail').textContent=result.detail
+     $('signalAdvice').textContent='Confirm at the station or enter a newer update.'
+     for(const id of ['gap','eta','ready','dep','backups','backupHint','saved'])$(id).textContent=''
+     summary=result.detail
+    }
+    return
+   }
+   if(!r.ok||!['start','check'].includes(action)||!Number.isInteger(result.delay)||!result.stamp||
+     ['unknown','departed','firstCancelled'].includes(result.level))return
+   const age=Math.max(0,Math.floor((Date.now()-result.stamp)/60000))
+   if(age>=20||!result.secondLive)return
+   $('nrDelay').value=result.delay;$('age').value=age;$('cancel').checked=result.cancelled
+   apply(true,'RailRadar board')
+  }catch{
+   if(version===revision)reply.textContent='Could not confirm the request. Check watch status or enter an update below.'
+  }
+ }
+ for(const [id,action] of Object.entries({boardCheck:'check',mailOn:'start',mailOff:'stop',mailStatus:'status'}))
+  $(id).onclick=()=>boardAction(action)
  function setup(stage=0,defaults=false){
   const from=$('nrFrom'),via=$('nrChange'),to=$('nrTo')
   if(stage<=0){
@@ -1360,7 +1477,7 @@ function mountConnections(){
    serviceOptions('nrSecond',secondList,example&&defaults?'64406-560':keyOf(practical))
   }
   report=null;events=[];lastLevel='';dirty=false;watch=false
-  $('watch').textContent='Enable alerts'
+  $('watch').textContent='Desktop alerts'
   $('nrDelay').value=example?30:0;$('age').value=example?12:0
   $('cancel').checked=false
   $('saved').textContent=''
@@ -1369,15 +1486,16 @@ function mountConnections(){
   $('myRail').setAttribute('aria-pressed',String(!example))
   $('nrContext').textContent=example?'Real timetable, sample delay. Try changing the delay below.':'Choose your first train, then your connection. +1d means the next day.'
   $('scenarios').hidden=!example
-  $('updateCaption').textContent=example?'Try a different delay or change how long the walk takes.':'Check NTES for the latest delay, then enter it here.'
+  $('updateCaption').textContent=example?'Try a different delay or change how long the walk takes.':'Use the station check above or enter a delay manually.'
   invalidateWeather()
   $('watch').disabled=example
   const ok=Boolean(one&&second())
   $('nrActive').hidden=!ok;$('nrEmpty').hidden=ok
   $('nrEmpty').textContent=rows.length?'No connecting service within 24 hours. Try a different train or interchange.':'Choose a date in the loaded timetable range.'
+  configureBoard()
   if(ok)apply(example)
  }
- function apply(confirmed=true){
+ function apply(confirmed=true,source='Your update'){
   const [delay,age,minimum,maximum]=['nrDelay','age','walkMin','walkMax'].map(id=>$(id).valueAsNumber)
   if(![delay,age,minimum,maximum].every(Number.isInteger)||minimum>maximum||
     ['nrDelay','age','walkMin','walkMax'].some(id=>!$(id).validity.valid)){
@@ -1389,7 +1507,7 @@ function mountConnections(){
   for(const choice of $('scenarios').querySelectorAll('button')){
    choice.setAttribute('aria-pressed',String(!$('cancel').checked&&delay===+choice.dataset.delay&&age===+choice.dataset.age))
   }
-  report={delay,age,minimum,maximum,cancelled:$('cancel').checked,stamp:Date.now(),confirmed}
+  report={source,delay,age,minimum,maximum,cancelled:$('cancel').checked,stamp:Date.now(),confirmed}
   $('saved').textContent=example?'Switch to My journey to turn on alerts.':confirmed?'Update recorded in this tab. Enter a new report when the delay changes.':'These are scheduled times. Add a delay to update your plan.'
   renderWatch()
  }
@@ -1402,7 +1520,7 @@ function mountConnections(){
   const {level,eta,ready,allowance,slack}=risk
   const backups=backupServices(index.options(rows,two.from,two.to,two.start+1,two.start+1441,one.train),two,risk)
   const title=!report.confirmed&&level==='room'?'There’s time on the timetable':levels[level]
-  $('signalTag').textContent=(example?'Example · '+time(now)+' IST':report.confirmed?'Your update':'Timetable only')+(report.confirmed?' · Updated '+age+' min ago':' · No live updates')
+  $('signalTag').textContent=(example?'Example · '+time(now)+' IST':report.confirmed?report.source:'Timetable only')+(report.confirmed?' · Updated '+age+' min ago':' · No live updates')
   $('nrAlert').className='signal '+level
   $('signalHeading').textContent=title
   $('ticketStation').textContent=station(one.to)
@@ -1446,7 +1564,7 @@ function mountConnections(){
  $('myRail').onclick=()=>{example=false;day.value=currentDay();setup(0,true)}
  $('report').onclick=()=>apply()
  for(const id of ['nrDelay','age','walkMin','walkMax','cancel'])$(id).oninput=()=>{
-  dirty=true;$('saved').textContent='Press Apply update to recalculate. The previous result is still shown.'
+  revision++;dirty=true;$('saved').textContent='Press Apply update to recalculate. The previous result is still shown.'
  }
  $('scenarios').onclick=e=>{
   if(e.target.dataset.delay===undefined)return
@@ -1454,7 +1572,7 @@ function mountConnections(){
  }
  $('watch').onclick=async()=>{
   if(example||!report?.confirmed||dirty){$('saved').textContent='Choose My journey and apply a delay report before enabling alerts.';return}
-  if(watch){watch=false;$('watch').textContent='Enable alerts';$('saved').textContent='Desktop alerts off.';return}
+  if(watch){watch=false;$('watch').textContent='Desktop alerts';$('saved').textContent='Desktop alerts off.';return}
   const old=report
   try{
    if(!window.Notification||await Notification.requestPermission()!=='granted')throw Error()
@@ -1467,7 +1585,7 @@ function mountConnections(){
  }
  $('stationWeather').onclick=async()=>{
   const id=++weatherId,one=first(),[place,latitude,longitude]=feed.stops[one.to]
-  const when=one.arrive+report.delay
+  const when=one.arrive+(report?.delay||0)
   const stamp=new Date(Date.parse(day.value+'T00:00Z')+Math.floor(when/60)*3600000).toISOString().slice(0,16)
   $('stationWeather').disabled=true;$('wxNote').textContent='Checking '+place+'…'
   try{

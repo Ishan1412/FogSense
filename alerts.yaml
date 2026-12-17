@@ -1,0 +1,63 @@
+# Merged into the console-uploadable template by package_demo.py.
+Parameters:
+  RailRadarKey:
+    Type: String
+    NoEcho: true
+    MinLength: 10
+  WatchCode:
+    Type: String
+    NoEcho: true
+    AllowedPattern: '[a-zA-Z0-9_-]{24,100}'
+    Description: Random private passcode for the owner of this deployment
+  AlertEmail:
+    Type: String
+    NoEcho: true
+    Description: Confirm the SNS email invitation before starting a watch
+Resources:
+  Journeys:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: owner, AttributeType: S}
+      KeySchema:
+        - {AttributeName: owner, KeyType: HASH}
+      TimeToLiveSpecification: {AttributeName: expires, Enabled: true}
+  RailAlerts:
+    Type: AWS::SNS::Topic
+  Inbox:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: {Ref: RailAlerts}
+      Protocol: email
+      Endpoint: {Ref: AlertEmail}
+  Monitor:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: nodejs22.x
+      Handler: index.handler
+      MemorySize: 256
+      Timeout: 25
+      Environment:
+        Variables:
+          WATCH_TABLE: {Ref: Journeys}
+          ALERT_TOPIC: {Ref: RailAlerts}
+          WATCH_CODE: {Ref: WatchCode}
+          RAILRADAR_API_KEY: {Ref: RailRadarKey}
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: ['dynamodb:GetItem', 'dynamodb:PutItem', 'dynamodb:UpdateItem', 'dynamodb:DeleteItem']
+              Resource: {Fn::GetAtt: [Journeys, Arn]}
+            - Effect: Allow
+              Action: sns:Publish
+              Resource: {Ref: RailAlerts}
+      Events:
+        Watch:
+          Type: Api
+          Properties: {Path: /watch, Method: post}
+        Check:
+          Type: Schedule
+          Properties:
+            Schedule: rate(5 minutes)
+            Enabled: true

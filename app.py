@@ -1,5 +1,6 @@
 import json
 import math
+import subprocess
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -61,7 +62,27 @@ class Local(BaseHTTPRequestHandler):
             return self.send_error(400)
         if not 0 <= size <= MAX_BODY:
             return self.send_error(413)
-        result = handler(dict(httpMethod=self.command, body=self.rfile.read(size)), None)
+        body = self.rfile.read(size)
+        if self.path == '/watch' and self.command == 'POST':
+            # Only the local UI may spend the locally configured provider quota.
+            host = self.headers.get('Host', '')
+            if (host not in ('127.0.0.1:8080', 'localhost:8080') or
+                    self.headers.get('Origin') != 'http://' + host or
+                    self.headers.get_content_type() != 'application/json'):
+                return self.send_error(403)
+            try:
+                request = json.loads(body)
+                if request['action'] != 'check':
+                    result = response(400, json.dumps(dict(detail='Email needs the CloudFormation deployment.')), 'application/json')
+                else:
+                    out = subprocess.run(['node', str(Path(__file__).with_name('alerts.js'))],
+                                         input=json.dumps(request['trip']), capture_output=True,
+                                         text=True, check=True, timeout=10)
+                    result = response(200, out.stdout, 'application/json')
+            except (KeyError, ValueError, TypeError, OSError, subprocess.SubprocessError):
+                result = response(400, '{"detail":"Local check unavailable. Use Python with Node.js 22 or later."}', 'application/json')
+        else:
+            result = handler(dict(httpMethod=self.command, body=body), None)
         self.send_response(result['statusCode'])
         for key, value in result['headers'].items():
             self.send_header(key, value)

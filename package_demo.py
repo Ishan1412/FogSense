@@ -18,6 +18,19 @@ def build():
     page = (ROOT / 'index.html').read_text()
     packed = base64.b64encode(zlib.compress(page.encode(),9)).decode('ascii')
     props['InlineCode'] = source + f'\n\ndef home():\n    import base64, zlib\n    return zlib.decompress(base64.b64decode({packed!r})).decode()\n' 
+    # Bundle the same risk logic and timetable the browser uses.
+    alerts = yaml.safe_load((ROOT / 'alerts.yaml').read_text())
+    template['Parameters'] = alerts['Parameters']
+    template['Resources'].update(alerts['Resources'])
+    data = (ROOT / 'transit/suburban.json').read_bytes()
+    encoded = base64.b64encode(zlib.compress(data, 9)).decode('ascii')
+    worker = (ROOT / 'alerts.js').read_text()
+    logic = (ROOT / 'transit/connections.js').read_text()
+    worker = worker.replace("require('./transit/connections')",
+                            "(()=>{const module={};\n"+logic+"\nreturn module.exports})()")
+    worker = worker.replace("require('./transit/suburban.json')",
+                            f"JSON.parse(require('node:zlib').inflateSync(Buffer.from('{encoded}','base64')))")
+    template['Resources']['Monitor']['Properties']['InlineCode'] = worker
     return template
 
 

@@ -33,6 +33,28 @@ class Contrast(unittest.TestCase):
         self.assertEqual(handler(dict(httpMethod='PUT'),None)['statusCode'],405)
         self.assertEqual(handler(dict(httpMethod='POST',body=' '*20001),None)['statusCode'],413)
 
+    def test_local_board_bridge(self):
+        import io
+        from email.message import Message
+        from unittest.mock import Mock
+        from app import Local
+        for origin, status in [('https://example.org', 403), ('http://127.0.0.1:8080', 200)]:
+            req = object.__new__(Local)
+            req.path, req.command = '/watch', 'POST'
+            req.headers = Message()
+            body = b'{"action":"check","trip":{}}'
+            for k, v in [('Host', '127.0.0.1:8080'), ('Content-Length', str(len(body))),
+                         ('Origin', origin), ('Content-Type', 'application/json')]:
+                req.headers[k] = v
+            req.rfile, req.wfile = io.BytesIO(body), io.BytesIO()
+            req.send_error, req.send_response, req.send_header, req.end_headers = [Mock() for _ in range(4)]
+            req.do_POST()
+            if status == 403:
+                req.send_error.assert_called_once_with(403)
+            else:
+                req.send_response.assert_called_once_with(200)
+                self.assertIn('interchange', json.loads(req.wfile.getvalue())['detail'])
+
     def test_package(self):
         from package_demo import build
         code = build()['Resources']['FogSense']['Properties']['InlineCode']

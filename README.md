@@ -1,6 +1,6 @@
 # FogSense · Will I catch my next train?
 
-**Fog Mode** checks a two-train transfer on the Delhi NCR suburban network. The page works locally, including the timetable and backup search. It has no automatic train tracking, booking, paid APIs or requirement for an AWS account.
+**Fog Mode** checks a two-train transfer on the Delhi NCR suburban network. The page works locally, including the timetable and backup search. The offline planner needs no account. Optional RailRadar station checks and an AWS email watch are described below. FogSense does not book tickets.
 
 ## Try the example
 
@@ -21,7 +21,38 @@ Check [NTES](https://enquiry.indianrail.gov.in/mntes/) or the station display be
 
 The risk engine adds five minutes for every ten minutes without an update, capped at twenty. It uses the scheduled second departure without relying on a possible onward delay. The warning threshold is five minutes of remaining margin. If even the shortest walk cannot beat departure, the transfer is flagged as a likely miss. Missing, cancelled and stale status are not predictions. This is a heuristic without a calibrated probability. Backup services start after the booked departure and allow a further five minutes beyond conservative readiness. These are timetable candidates only. Verify the service and ticket independently.
 
-Alerts are opt-in desktop notifications in supported secure or localhost contexts. They require a manually applied update and an open, running page. The check repeats every 30 seconds and when the page becomes visible. The app suppresses repeat alerts at the same level. Switching trips or reloading resets the watch. It does not send SMS or email.
+Local alerts are opt-in desktop notifications in supported secure or localhost contexts. They require a manually applied update and an open, running page. The check repeats every 30 seconds and when the page becomes visible. The app suppresses repeat alerts at the same level. Switching trips or reloading resets the watch. Desktop alerts are separate from the AWS email watch.
+
+## Automatic station checks and email
+
+In **My journey**, select both trains and set the walking range. **Check station now** asks the server to check both trains on one [RailRadar station board](https://railradar.in/docs/station-live-board) in the final hour before the scheduled connection. The API key stays on the server. Supported interchange codes are DLI, NDLS, GZB, NZM, SSB, TKJ, SNP, SBB, ANDI, PTNR and DSB. Coverage of individual trains depends on the provider.
+
+The server checks station code, train number, train origin date, service day and scheduled station time. It uses the reported expected arrival for the first leg and retains the scheduled departure for the second, even if the second train is delayed. It checks for cancellations and a departed connection. Board age refers to the response timestamp, not the age of the underlying location signal. A missing, old (20 minutes or more), unmatched or timetable-only board cannot establish an on-time connection. The station board may omit trains shortly after arrival. Manual entry and the NTES link remain available.
+
+### Local lookup without AWS
+
+Use Python 3 and Node.js 22 or later. Activate a [RailRadar developer key](https://railradar.in/docs/quickstart). Start the local server from Bash with the key entered at the hidden prompt.
+
+```bash
+read -rsp 'RailRadar API key (hidden) ' RAILRADAR_API_KEY
+echo
+export RAILRADAR_API_KEY
+python3 app.py
+```
+
+Open http://127.0.0.1:8080/ in the same browser. Local check requests are restricted to this origin or localhost on port 8080. The standalone file and the basic SAM API emulator have no live endpoint. Run `unset RAILRADAR_API_KEY` after stopping the server. Do not put keys in Git or in browser JavaScript.
+
+### Private AWS email watch
+
+This hackathon version supports one active journey and one confirmed inbox per stack. The public web page contains the embedded timetables. Check redistribution terms before hosting it. The private monitor operations require a random watch code. Anyone with that code can view, start or stop the watch. Never share the code or use the RailRadar key as the code.
+
+1. Run `python3 package_demo.py` and `node test_alerts.js`. The latter simulates the packaged Lambda, station feed, DynamoDB and SNS with no network calls or AWS credentials.
+2. In the [CloudFormation console](https://console.aws.amazon.com/cloudformation/home), create a stack using **Upload a template file** and select **FogSense.json**. The generator combines the base SAM template, alerts.yaml and the application code. Uploading template.yaml alone omits the monitor.
+3. Set RailRadarKey, AlertEmail and a fresh WatchCode (24–100 characters from letters, digits, hyphen or underscore). A password manager can generate it. These parameters are masked in stack views. Administrators with Lambda configuration access can still read the key and code. Review permissions, AWS costs and the IAM role creation acknowledgement before deploying.
+4. Confirm the Amazon SNS invitation in that inbox. Open DemoURL under stack outputs, select **My journey**, enter the private code and choose **Start email watch**. Registration is limited to the next 48 hours. The stored journey and walk times are fixed until stopped. **Watch status** reads the last saved result. **Stop email watch** clears the stored journey.
+5. EventBridge invokes Lambda every five minutes. Lambda checks DynamoDB for an active trip. Only the final hour triggers provider polling (roughly 12 calls per full watch, plus manual lookups). It publishes changed risk and relevant backup updates through SNS, including lost coverage and recovery, even with the browser closed. Repeated checks of the same state are suppressed. The watch expires at scheduled departure. DynamoDB TTL cleans up later. The public endpoint and background schedule can incur charges even without active watches. Delete the stack when finished and check for retained logs and template uploads.
+
+The service uses estimates, not an official NTES feed. Monitor your API quota. No live service or delivery is implied by the simulated tests.
 
 ## Timetable sources and rebuilding
 
@@ -63,7 +94,7 @@ Run `python3 app.py` and open http://127.0.0.1:8080/. In the two-photo tool the 
 
 ## Test and package
 
-Use Python 3 with PyYAML for packaging and testing, and Node.js for browser calculations. The app itself requires only the Python standard library.
+Use Python 3 with PyYAML for packaging and testing, and Node.js for browser calculations. The offline server requires only the Python standard library. The optional local station lookup uses Node.js.
 
 ```sh
 python3 -m unittest -v
@@ -71,6 +102,7 @@ node test_browser.js
 node test_planner.js
 node test_transit.js
 python3 package_demo.py
+node test_alerts.js
 ```
 
 ## AWS SAM local demo without a cloud account
@@ -114,6 +146,7 @@ node test_browser.js
 node test_planner.js
 node test_transit.js
 python3 package_demo.py
+node test_alerts.js
 ```
 
 Use the local build instructions above after retraining. The six local test-photos files cover two held-out scenes. Scene 426 illustrates underestimation and scene 428 shows all three correct labels. These examples were selected for manual testing. The aggregate metrics include every test scene. The local archives, test photos and cache are excluded from Git and the staged SAM build.

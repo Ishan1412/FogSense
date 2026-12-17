@@ -1,0 +1,65 @@
+<div id="fog">
+<div class="intro"><div><h1>Will I catch my next train?</h1><p>Pick your two trains and see how much time you’ll have to change platforms.</p></div><svg class="scene" viewBox="0 0 600 174" aria-hidden="true"><use href="#delhi"/></svg></div>
+ <article>
+  <div class="toolbar">
+   <div class="switch"><button id="sampleRail" aria-pressed="true">Try example</button><button id="myRail" aria-pressed="false">My journey</button></div>
+   <small id="nrContext"></small>
+  </div>
+  <div class="fogFields">
+   <label>Travel date<input id="boardDate" type="date"></label>
+   <label>From<select id="nrFrom"></select></label>
+   <label>Change at<select id="nrChange"></select></label>
+   <label>Destination<select id="nrTo"></select></label>
+  </div>
+  <div class="fogFields pair">
+   <label>First train<select id="nrFirst"></select></label>
+   <label>Connecting train<select id="nrSecond"></select></label>
+  </div>
+ </article>
+ <div id="nrEmpty" role="status" hidden></div>
+ <div id="nrActive">
+  <div id="nrAlert" class="signal tight" aria-live="polite">
+   <div>
+    <div class="eyebrow" id="signalTag"></div>
+    <h2 id="signalHeading"></h2>
+    <p id="signalDetail"></p>
+    <small id="signalAdvice"></small>
+   </div>
+   <div class="ticket">
+    <div class="row"><span id="ticketStation"></span><b id="gap"></b></div>
+    <div class="timeline"><div><small>Arrival</small><strong id="eta"></strong></div><span>→</span><div><small>At platform</small><strong id="ready"></strong></div><span>→</span><div><small>Departure</small><strong id="dep"></strong></div></div>
+    <small>Platform time includes the longer walk and any extra margin.</small>
+   </div>
+  </div>
+  <div class="fogGrid">
+   <article>
+    <div class="row"><h3>Train update</h3><a href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener">Check NTES ↗</a></div>
+    <p id="updateCaption"></p>
+    <div id="scenarios" class="switch"><button data-delay="0" data-age="0">On time</button><button data-delay="0" data-age="20">Old update</button><button data-delay="30" data-age="12">30 min late</button><button data-delay="45" data-age="2">45 min late</button></div>
+    <div class="fogFields pair">
+     <label>Arrival delay (min)<input id="nrDelay" type="number" min="-60" max="720" value="30"></label>
+     <label>Update age (min)<input id="age" type="number" min="0" max="720" value="12"></label>
+     <label>Shortest walk (min)<input id="walkMin" type="number" min="1" max="90" value="5"></label>
+     <label>Longest walk (min)<input id="walkMax" type="number" min="1" max="120" value="15"></label>
+    </div>
+    <label class="check"><input type="checkbox" id="cancel"> Connecting train reported cancelled</label>
+    <div class="row"><button id="report" class="dark">Apply update</button><button id="watch">Enable alerts</button></div>
+    <small id="saved" role="status"></small>
+   </article>
+   <article>
+    <div class="row"><h3>Later trains</h3><button id="copyRail">Copy plan</button></div>
+    <p id="backupHint"></p>
+    <div id="backups"></div>
+    <small>Check the platform, running status and your ticket before boarding.</small>
+    <div id="history"></div>
+   </article>
+  </div>
+  <div class="stationWeather"><button id="stationWeather">Check station weather</button><span id="wxNote">The forecast won’t change your train times.</span></div>
+ </div>
+ <details><summary>When will I get a warning?</summary>
+  <p>Enter the latest delay yourself. We use the scheduled departure for your second train, even if it’s also running late.</p>
+  <p>We allow your longer platform walk plus 5 minutes for every 10 minutes since the last report, capped at 20 minutes. We warn if less than 5 minutes remain, or if the report is at least 20 minutes old. If even the shortest walk reaches the platform at or after departure, we flag a likely miss. These estimates are a guide.</p>
+  <p>We suggest up to three later suburban trains in the next 24 hours, allowing five minutes to board. Keep this tab open for alerts. We’ll only notify you when the risk changes.</p>
+ </details>
+ <footer>Community timetable · <a href="https://github.com/reclaimchennai/India_GTFS/tree/main/delhi" target="_blank" rel="noopener">India GTFS / Northern Railway suburban services</a> · 4 Dec 2026 – 4 Dec 2027. Times in IST. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather by Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. The weather button shares only station coordinates.</footer>
+</div>

@@ -1,0 +1,22 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Resources:
+  FogSense:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.13
+      Handler: app.handler
+      CodeUri: .
+      MemorySize: 128
+      Events:
+        Home:
+          Type: Api
+          Properties: {Path: /, Method: get}
+        Compare:
+          Type: Api
+          Properties: {Path: /, Method: post}
+Outputs:
+  DemoURL:
+    Description: FogSense API Gateway home page
+    Value:
+      Fn::Sub: 'https://${ServerlessRestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/'

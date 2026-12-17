@@ -1,0 +1,26 @@
+<div id="alternatives" aria-label="Compare travel modes">
+ <button id="roadMode" aria-pressed="true"><span class="tag">By road</span><strong id="roadChoice"></strong><span id="roadSub"></span></button>
+ <button id="railMode" aria-pressed="false"><span class="tag">Metro &amp; rail</span><strong id="railChoice"></strong><span id="railSub"></span></button>
+</div>
+<div id="railPanel" hidden>
+ <article>
+  <div class="row"><h2 id="railTitle">Metro itinerary</h2><a id="railLink" target="_blank" rel="noopener">Open transit directions ↗</a></div>
+  <div class="stationFields adjustments">
+   <label>To platform (min)<input type="number" min="0" max="120" value="5" id="access"></label>
+   <label>From station (min)<input type="number" min="0" max="120" value="12" id="egress"></label>
+   <label>Wait allowance<select id="wait"><option value="half">Half a train interval</option><option value="full">Full train interval</option></select></label>
+  </div>
+  <div id="railInfo" aria-live="polite"></div>
+  <div id="railBody">
+   <div class="railGrid">
+    <div id="legs"></div>
+    <div><div id="railMap"></div><small>Station positions · schematic links · north up</small><div id="walkWeather"></div></div>
+   </div>
+   <div class="row" id="railActions"><div><button id="railCopy">Copy Metro plan</button> <button id="railCalendar">Save reminder ↓</button></div><button id="railTime">Use earliest start</button></div>
+  </div>
+  <details><summary>Sources, estimates and limitations</summary>
+   <p>The <a href="https://github.com/reclaimchennai/India_GTFS/tree/main/delhi" target="_blank" rel="noopener">India Metro timetable snapshot</a> covers 7 Dec 2026 through 7 Dec 2027. This community feed uses operating intervals and scheduled trips. Frequency-based boardings and arrivals are estimates. Branches can require a change in the model even when a through train runs. Check <a href="https://new.delhimetrorail.com/en" target="_blank" rel="noopener">DMRC</a> for current service, holidays and disruptions. Other operators may require separate tickets.</p>
+   <p>We search paths across line platforms, including interchange walking and waits. The latest start preserves your buffer under these assumptions. Your first and last legs use editable allowances. The forecast samples the outdoor endpoints only. It does not predict train delays, disruption or safety.</p>
+  </details>
+ </article>
+</div>

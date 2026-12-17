@@ -1,0 +1,64 @@
+.fields,.stationFields{display:grid;align-items:end;gap:12px;grid-template-columns:2.35fr 1fr 1.2fr 1.2fr .9fr .9fr}
+.stationFields{grid-template-columns:1fr 1fr auto;margin:14px 0 7px}
+.stationFields button{height:43px}
+.sub,#roadInfo{margin-top:15px}
+#targetBox{margin-top:0}
+#targetBox label,#roadInfo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#target{width:auto;margin:0;height:38px}
+#alternatives{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+#alternatives button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;padding:16px 20px;background:var(--panel);border:1px solid var(--edge);border-radius:var(--radius);font-weight:400;color:var(--ink)}
+#alternatives button:is([aria-pressed=true],:hover:not(:disabled)){border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:var(--tint)}
+#alternatives .tag{color:var(--red)}
+#alternatives strong{font-size:22px;letter-spacing:-.04em}
+.railGrid{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;margin:22px 0}
+#railInfo{padding:16px;border-radius:6px;background:#e7ecdd;margin:18px 0 8px}
+#railInfo.warn{background:#fae9cc}
+#railInfo b{font-size:17px}
+#legs>div{border-left:5px solid var(--routeColor,var(--edge));padding:6px 0 7px 14px;margin:5px 0}
+#legs details{margin:3px 0;border:0;padding:0}
+#legs time{font-weight:bold;margin-right:10px}
+#railMap svg{display:block;background:var(--paper);border-radius:6px;width:100%;height:auto}
+#railMap text{font:bold 13px system-ui;fill:var(--ink);stroke:var(--paper);stroke-width:4;paint-order:stroke}
+.wxCell{font-size:14px;border-radius:5px;padding:9px 12px;margin:5px 0}
+#walkWeather{margin-top:14px}
+.hero button,#railActions button{margin:12px 6px 0 0}
+.hero button:hover{background:var(--tint)}
+.hero button:focus-visible{outline-color:var(--gold)}
+#roadSub,#railSub{text-wrap:pretty}
+.track{display:flex;margin:25px 0;position:relative}
+.track:before{content:"";position:absolute;top:36px;left:10%;width:80%;height:2px;background:var(--edge)}
+.stop{width:20%;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-size:14px;padding:0 4px}
+.stop time{font-weight:bold}
+.strip{background:var(--paper);border:0;color:var(--muted);margin-bottom:25px}
+.legend,.legend span{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:13px}
+.legend span{gap:6px}
+.low{background:#f6d6c7;color:#802817}
+.ok{background:#e0ead5;color:#31482a}
+.unknown{background:#e8e4de;color:#52473e}
+.dot,.legend i{position:relative;width:18px;height:18px;border-radius:50%;border:2px solid var(--panel);background:currentColor}
+.legend i{width:13px;height:13px}
+.scroll{max-width:100%;overflow:auto;margin-top:12px}
+table{min-width:100%;border-spacing:3px;text-align:center;font-size:14px}
+td,th{padding:7px;white-space:nowrap}
+th:first-child{position:sticky;left:0;background:var(--panel);text-align:left}
+td.focus{box-shadow:inset 0 0 0 1px currentColor}
+@media(max-width:1080px){
+ .fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .fields label:first-child{grid-column:span 3}
+ .sub{gap:14px}
+}
+@media(max-width:760px){
+ .railGrid,.stationFields{grid-template-columns:1fr;gap:9px}
+ #alternatives button{padding:11px;font-size:13px}
+ #alternatives strong{font-size:17px}
+ #alternatives{gap:7px}
+ .fields{grid-template-columns:1fr 1fr}
+ .fields label:first-child{grid-column:span 2}
+ .fields label:nth-child(2){grid-column:span 2}
+ .legend{margin-bottom:4px}
+ .track{display:grid;gap:12px}
+ .track:before{left:8px;top:10px;width:2px;height:calc(100% - 20px)}
+ .stop{display:grid;padding:0;grid-template-columns:18px auto 1fr auto;gap:8px;text-align:left;width:auto}
+ .dot{grid-column:1;grid-row:1}
+ #targetBox{margin-top:0}
+}

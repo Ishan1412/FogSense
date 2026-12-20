@@ -18,13 +18,11 @@ Leave the **Sonipat → IIIT Delhi** example set to a 10:00 class with a ten-min
 
 At 18 minutes, F102 would leave less than ten minutes before class. FogSense switches to F101, so you need to reach the station **18 minutes earlier**.
 
-![Sonipat to IIIT Delhi by suburban train and Metro](docs/planner.png)
-
 Already on board? **Fog Mode** checks whether you can make a connection and compares the next train with the Metro. **Road & Metro** lets you compare visibility along a route at different departure times.
 
 ## Run locally
 
-Open [index.html](index.html) for the full planner. Its suburban timetable is for private use. Check current services with the operator before travelling.
+Use [the offline sample](demo/FogSense-sample.html) for judging. This public copy includes only the fictional suburban timetable, including in the developer page ([index.html](index.html)). It is not a live train schedule.
 
 **Compare starts** checks seven delays on your device. The AWS demo ran the same calculation through API Gateway and Lambda in Sydney. I removed the deployment after testing. The [release test](tests/test_release.js) checks all seven results against the [recorded response](demo/aws-check.json).
 

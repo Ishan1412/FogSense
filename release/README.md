@@ -10,7 +10,7 @@ node tests/test_release.js
 
 Open [FogSense-sample.html](../demo/FogSense-sample.html) in a browser. **Reset example** returns to the trip on 21 December 2026. **Compare starts** runs locally.
 
-The [builder](build.py) replaces the private suburban timetable with [15 fictional trains](sample.json), updates the delay replay and separates saved trips from the full planner. The sample includes a download of the Metro graph under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors and India Metro. Share only the sample HTML. The root page and private alert package contain the full timetable.
+The [builder](build.py) replaces the private suburban timetable with [15 fictional trains](sample.json), updates the delay replay and separates saved trips from the full planner. The sample includes a download of the Metro graph under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors and India Metro. Share only the sample HTML. This public repository does not include the original suburban timetable. The root page uses the same fictional timetable.
 
 ## AWS demo
 

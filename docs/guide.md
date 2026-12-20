@@ -1,6 +1,6 @@
 # FogSense guide
 
-Open [index.html](../index.html) for the full planner or [FogSense-sample.html](../demo/FogSense-sample.html) for the demo. Both work offline. The demo uses 15 fictional suburban trains, so train numbers and some arrival times differ. All times are IST.
+Open [FogSense-sample.html](../demo/FogSense-sample.html) for the demo. The developer page ([index.html](../index.html)) uses the same 15 fictional suburban trains. Both work offline. All times are IST.
 
 ## Plan a trip
 
@@ -84,7 +84,7 @@ EventBridge triggers a check every five minutes. Lambda reads the watch from Dyn
 
 The full planner uses two [India GTFS snapshots](https://github.com/reclaimchennai/India_GTFS/tree/main/delhi). Their common date range is 7 December 2026 through 4 December 2027. Neither includes live running status or holiday exceptions.
 
-- **Suburban rail** · The [snapshot](../transit/suburban.json) covers 140 stations. The importer reads 400 records. The planner joins matching segments into 195 services using train number, operating days, station order and a dwell of up to ten minutes. The catalog does not specify redistribution terms. Keep the full feed private.
+- **Suburban rail** · The [fixture](../transit/suburban.json) has 15 fictional trains for the public demo. No full timetable is distributed in this repository.
 - **Metro and Namo Bharat** · The [288-station graph](../transit/network.json) is available under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors and India Metro.
 
 Only run the importers to rebuild the snapshots. Each verifies the archive’s SHA-256 digest.

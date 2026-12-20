@@ -77,6 +77,30 @@ function createRouter(graph){
   }
   return {earliest,latest}
  }
- return {route,plan,next}
+ // A rail stop and a Metro station can share a name while being kilometres apart.
+ // Include both outdoor legs and reject trains that have already passed.
+ function nearby([,lat,lon]){
+  return Object.entries(stations).map(([id,[name,x,y]])=>{
+   const metres=Math.round(111195*Math.hypot(lat-x,(lon-y)*Math.cos((lat+x)*Math.PI/360)))
+   return {id,name,metres}
+  }).filter(s=>s.metres<=3000).sort((a,b)=>a.metres-b.metres).slice(0,3)
+ }
+ function fallback(origin,destination,ready,day,pace=70){
+  if(!Number.isInteger(ready)||ready<0||!Number.isFinite(pace)||pace<=0)return null
+  const date=new Date(Date.parse(day+'T00:00Z')+Math.floor(ready/1440)*86400000).toISOString().slice(0,10)
+  const first=ready%1440
+  const starts=nearby(origin),ends=nearby(destination)
+  let best=null
+  for(const a of starts)for(const b of ends){
+   const access=5+Math.ceil(a.metres*1.3/pace)
+   const egress=3+Math.ceil(b.metres*1.3/pace)
+   const path=route(a.id,b.id,first+access,date,true)
+   if(!path||!path.legs.some(leg=>leg.line)||path.exit+egress>=1440)continue
+   const arrival=ready-first+path.exit+egress
+   if(!best||arrival<best.arrival)best={a,b,access,egress,arrival,legs:path.legs,dayOffset:ready-first}
+  }
+  return best
+ }
+ return {route,plan,next,fallback}
 }
 if(typeof module!=='undefined')module.exports=createRouter

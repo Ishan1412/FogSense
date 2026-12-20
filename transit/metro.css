@@ -62,3 +62,23 @@ td.focus{box-shadow:inset 0 0 0 1px currentColor}
  .dot{grid-column:1;grid-row:1}
  #targetBox{margin-top:0}
 }
+
+.hero.match{background:#164c42;--gold:#c9ebb9}
+#railPanel .stationFields{grid-template-columns:repeat(3,1fr)}
+@media(max-width:620px){#railPanel .stationFields{grid-template-columns:1fr}}
+.traffic{border-top:1px solid var(--line);padding-top:18px;margin-top:22px}
+.traffic p{margin:6px 0 12px;font-size:14px;color:var(--muted)}
+#trafficOptions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 12px}
+#trafficOptions>div{display:grid;gap:3px;padding:13px 15px;border-radius:6px;background:var(--tint);border-top:3px solid var(--red)}
+#trafficOptions>div.meets{background:#e6f0e5;border-color:#216052}
+#trafficOptions span{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+#trafficOptions b{font-size:20px}
+#trafficOptions strong{font-size:14px;color:#752c13;margin-top:7px}
+#trafficOptions .meets strong{color:#164c42}
+@media(max-width:680px){
+ #trafficOptions{grid-template-columns:1fr;gap:8px}
+ #trafficOptions>div{grid-template-columns:1fr auto;align-items:center;gap:4px 8px}
+ #trafficOptions b{font-size:16px;text-align:right}
+ #trafficOptions strong{margin:0;text-align:right}
+ #trafficOptions small{font-size:12px}
+}

@@ -1,76 +1,170 @@
-<div id="fog">
-<div class="intro"><div><h1>Will I catch my next train?</h1><p>Pick your two trains and see how much time you’ll have to change platforms.</p></div><svg class="scene" viewBox="0 0 600 174" aria-hidden="true"><use href="#delhi"/></svg></div>
- <article>
+<div id="fog" hidden>
+ <div class="intro">
+  <div><h1 id="railQuestion">Will I catch my next train?</h1><p id="railLead">Fog slowing down your train? Check the time between platforms and find a backup before you reach the station.</p></div>
+  <svg class="scene" viewBox="0 0 600 174" aria-hidden="true"><use href="#delhi"/></svg>
+ </div>
+ <article class="journey">
   <div class="toolbar">
-   <div class="switch"><button id="sampleRail" aria-pressed="true">Try example</button><button id="myRail" aria-pressed="false">My journey</button></div>
+   <div class="switch"><button id="sampleRail" aria-pressed="true">Try example</button><button id="findRailTrips" aria-pressed="false">Find trains</button><button id="myRail" aria-pressed="false">My journey</button></div>
    <small id="nrContext"></small>
+   <button id="restoreTrip" hidden>Load saved trip</button>
   </div>
-  <div class="fogFields">
-   <label>Travel date<input id="boardDate" type="date"></label>
-   <label>From<select id="nrFrom"></select></label>
-   <label>Change at<select id="nrChange"></select></label>
-   <label>Destination<select id="nrTo"></select></label>
+  <div id="searchInputs" hidden>
+   <form id="findForm" novalidate>
+    <div class="railFields">
+     <label>From<input list="railNames" id="findFrom" autocomplete="off" placeholder="Name or code" required></label>
+     <button type="button" id="swapRail" title="Swap stations" aria-label="Swap stations">⇄</button>
+     <label>To<input list="railNames" id="findTo" autocomplete="off" placeholder="Name or code" required></label>
+     <datalist id="railNames"></datalist>
+     <label>Boarding date<input type="date" id="findDate" required></label>
+     <label>Leave after<input type="time" id="findStart" value="06:30" required></label>
+     <label>Arrive by <span>(optional)</span><input type="time" id="findEnd"></label>
+    </div>
+    <div class="railFilters">
+     <label>Platform walk (min)<input id="findWalk" type="number" min="1" max="90" required value="15"></label>
+     <fieldset id="cushion">
+      <legend>Extra time for delays</legend>
+      <div class="switch" role="group" aria-label="Extra time for delays in minutes">
+       <button type="button" aria-pressed="true" data-extra="0">None</button>
+       <button type="button" aria-pressed="false" data-extra="15">15 min</button>
+       <button type="button" aria-pressed="false" data-extra="30">30 min</button>
+       <button type="button" aria-pressed="false" data-extra="45">45 min</button>
+       <button type="button" aria-pressed="false" data-extra="60">60 min</button>
+      </div>
+     </fieldset>
+     <label>Show<select id="findOrder">
+      <option value="all">Earliest arrival</option><option value="late">Latest departure</option><option value="direct">Direct only</option>
+     </select></label>
+     <button type="submit" class="dark" id="findNow">Find trains →</button>
+    </div>
+    <small id="finderHint"></small>
+   </form>
   </div>
-  <div class="fogFields pair">
-   <label>First train<select id="nrFirst"></select></label>
-   <label>Connecting train<select id="nrSecond"></select></label>
+  <div id="tripInputs" hidden>
+   <div class="fogFields">
+    <label>Travel date (IST)<input id="boardDate" type="date"></label>
+    <label>From<select id="nrFrom"></select></label>
+    <label>Change at<select id="nrChange"></select></label>
+    <label>First train<select id="nrFirst"></select></label>
+    <label>Destination<select id="nrTo"></select></label>
+    <label>Connecting train<select id="nrSecond"></select></label>
+   </div>
+   <div class="row saveLine">
+    <small id="localNote" role="status">Save the trains and walk times on this device. Delays and private codes stay out of the saved trip.</small>
+    <div><button id="rememberTrip">Save trip</button> <button id="forgetTrip" hidden>Forget trip</button></div>
+   </div>
+  </div>
+  <div id="journeyLine" aria-label="Journey timetable"></div>
+  <details id="trainPath"><summary>Route map and station times</summary><div id="selectedRoute"></div></details>
+  <div id="scenarios" class="row">
+   <button id="playTrip" class="dark" aria-pressed="false">▶ Replay delays</button>
+   <div id="steps" role="group" aria-label="Simulated delay reports"></div>
   </div>
  </article>
+ <section id="finderPanel" aria-label="Train search results" hidden>
+  <div class="row"><h2 id="foundHeading" tabindex="-1">Train options</h2><button id="resetRail" hidden>Reset filters</button></div>
+  <p id="foundNote" role="status"></p>
+  <div id="foundTrips"></div>
+  <button id="findMore" hidden>Show more departures</button>
+  <small id="findInfo">Timetable estimates for suburban trains. Each departure shows its earliest arrival with at most one change and a maximum 3-hour wait. +1d means the next day. Confirm the through service, platform and ticket before boarding.</small>
+ </section>
+ <div id="railMonitor">
  <div id="nrEmpty" role="status" hidden></div>
  <div id="nrActive">
-  <article id="onlineRail" hidden>
-   <div class="row"><h3>Track my connection</h3><small id="boardLabel"></small></div>
-   <p id="boardInfo"></p>
-   <div id="cloudAccess" class="row">
-    <label>Private watch code<input type="password" id="watchCode" autocomplete="off" maxlength="100" placeholder="Deployment owner only"></label>
-    <button id="mailOn" class="dark">Start email watch</button>
-    <button id="mailStatus">Watch status</button>
-    <button id="mailOff">Stop email watch</button>
-   </div>
-   <div class="row"><button id="boardCheck">Check station now</button><small id="boardReply" role="status"></small></div>
-  </article>
-  <div id="nrAlert" class="signal tight" aria-live="polite">
-   <div>
+  <div id="nrAlert" class="signal tight" role="status" aria-atomic="true">
+   <div class="verdict">
     <div class="eyebrow" id="signalTag"></div>
     <h2 id="signalHeading"></h2>
     <p id="signalDetail"></p>
-    <small id="signalAdvice"></small>
+    <strong id="signalAdvice"></strong>
    </div>
-   <div class="ticket">
-    <div class="row"><span id="ticketStation"></span><b id="gap"></b></div>
+   <div class="ticket" id="transferTimes">
+    <div class="row"><b id="ticketStation"></b><b id="gap"></b></div>
     <div class="timeline"><div><small>Arrival</small><strong id="eta"></strong></div><span>→</span><div><small>At platform</small><strong id="ready"></strong></div><span>→</span><div><small>Departure</small><strong id="dep"></strong></div></div>
-    <small>Platform time includes the longer walk and any extra margin.</small>
+    <small id="timingNote"></small>
    </div>
   </div>
-  <div class="fogGrid">
-   <article>
-    <div class="row"><h3>Train update</h3><a href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener">Check NTES ↗</a></div>
-    <p id="updateCaption"></p>
-    <div id="scenarios" class="switch"><button data-delay="0" data-age="0">On time</button><button data-delay="0" data-age="20">Old update</button><button data-delay="30" data-age="12">30 min late</button><button data-delay="45" data-age="2">45 min late</button></div>
-    <div class="fogFields pair">
-     <label>Arrival delay (min)<input id="nrDelay" type="number" min="-60" max="720" value="30"></label>
-     <label>Update age (min)<input id="age" type="number" min="0" max="720" value="12"></label>
-     <label>Shortest walk (min)<input id="walkMin" type="number" min="1" max="90" value="5"></label>
-     <label>Longest walk (min)<input id="walkMax" type="number" min="1" max="120" value="15"></label>
-    </div>
-    <label class="check"><input type="checkbox" id="cancel"> Connecting train reported cancelled</label>
-    <div class="row"><button id="report" class="dark">Apply update</button><button id="watch">Desktop alerts</button></div>
-    <small id="saved" role="status"></small>
-   </article>
-   <article>
-    <div class="row"><h3>Later trains</h3><button id="copyRail">Copy plan</button></div>
-    <p id="backupHint"></p>
-    <div id="backups"></div>
-    <small>Check the platform, running status and your ticket before boarding.</small>
-    <div id="history"></div>
-   </article>
+  <div id="changeNotice" hidden>
+   <span id="changeNote" role="status"></span><button id="undoChange">Undo switch</button>
   </div>
-  <div class="stationWeather"><button id="stationWeather">Check station weather</button><span id="wxNote">The forecast won’t change your train times.</span></div>
+  <nav class="fogJump" aria-label="Jump to connection details">
+   <a href="#updates">Enter delay</a>
+   <a href="#nextTrains">Later trains</a>
+   <a id="jumpAlert" href="#previewAlert">Alert preview</a>
+  </nav>
+  <div class="fogGrid">
+   <div class="updates">
+    <article id="previewAlert">
+     <div class="row"><h3>Alert preview</h3><span class="sim">Simulated</span></div>
+     <div class="mail"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><div><b id="previewTitle"></b><p id="previewBody"></p></div></div>
+     <small>Replayed from a local test of the AWS Lambda handler. No email is sent.</small>
+    </article>
+    <article id="stress">
+     <div class="row"><h3>What if the delay grows?</h3><button id="stressReset">Reset</button></div>
+     <label for="stressDelay">Try a total delay of <b id="stressValue"></b></label>
+     <input type="range" id="stressDelay" min="0" max="90" step="1" value="30">
+     <div class="stressScale"><small>On time</small><small id="stressMax">90 min</small></div>
+     <div id="stressResult" role="status"><b id="stressTrain"></b><p id="stressInfo"></p></div>
+     <small>What-if only. Uses the current walk and report age, plus 5 minutes to board. Your update stays unchanged.</small>
+    </article>
+    <article id="updates">
+     <div class="row"><h3>Train update</h3><a href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener">Check NTES ↗</a></div>
+     <p id="updateCaption"></p>
+     <form id="updateForm" novalidate>
+      <div class="fogFields pair">
+       <label>Arrival delay (min)<input id="nrDelay" type="number" min="-60" max="720" required value="30"></label>
+       <label>Update age (min)<input id="age" type="number" min="0" max="720" required value="12"></label>
+       <label>Shortest walk (min)<input id="walkMin" type="number" min="1" max="90" required value="5"></label>
+       <label>Longest walk (min)<input id="walkMax" type="number" min="1" max="120" required value="15"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="cancel"> Connecting train reported cancelled</label>
+      <div class="row"><button id="report" class="dark">Apply update</button><button type="button" id="watch">Desktop alerts</button></div>
+      <small id="saved" role="status"></small>
+     </form>
+    </article>
+   </div>
+   <div class="options">
+    <article id="nextTrains">
+     <div class="row"><h3>Later trains</h3><button id="copyRail">Copy plan</button></div>
+     <p id="backupHint"></p>
+     <div id="backups"></div>
+     <small>Timetable only. Confirm service, platform and ticket before boarding.</small>
+     <div class="row passActions"><button id="pass">Save plan as image ↓</button><small id="passStatus" role="status">Keep a copy for patchy reception.</small></div>
+    <div class="row passActions" id="railReminder" hidden>
+     <button id="saveCheck">Calendar reminder ↓</button>
+     <small id="checkNote" role="status"></small>
+    </div>
+    </article>
+    <article id="metroOption" hidden>
+     <div class="row"><h3>What about the Metro?</h3></div>
+     <p id="metroCompare"></p>
+     <details id="metroDetails"><summary>See the route and walks</summary>
+      <label>Outdoor walking pace<select id="walkPace"><option value="70">Standard · 70 metres/min</option><option value="50">More time · 50 metres/min</option></select></label>
+      <ol id="metroSteps"></ol>
+      <small>We compare up to three stations within 3 km of each end. Outdoor walks allow 1.3 times the straight-line distance, plus 5 minutes to enter and 3 to exit. We allow a full train interval for waits. Check road crossings, station entrances and current service. Separate tickets may apply.</small>
+     </details>
+    </article>
+    <article id="onlineRail" hidden>
+     <div class="row"><h3>Station updates</h3><small id="boardLabel"></small></div>
+     <p id="boardInfo"></p>
+     <div id="cloudAccess" hidden>
+      <label>Private watch code<input type="password" id="watchCode" autocomplete="off" maxlength="100" placeholder="Deployment owner only"></label>
+      <div class="row"><button id="mailOn" class="dark">Start email watch</button><button id="mailStatus">Watch status</button><button id="mailOff">Stop email watch</button></div>
+     </div>
+     <div class="row"><button id="boardCheck">Check station now</button><small id="boardReply" role="status"></small></div>
+    </article>
+    <div id="history"></div>
+   </div>
+  </div>
+  <div class="stationWeather"><button id="stationWeather">Check station weather</button><small id="wxNote" role="status"></small></div>
+  <div id="weatherHours" hidden></div>
  </div>
- <details><summary>When will I get a warning?</summary>
-  <p>Enter the latest delay yourself. We use the scheduled departure for your second train, even if it’s also running late.</p>
-  <p>We allow your longer platform walk plus 5 minutes for every 10 minutes since the last report, capped at 20 minutes. We warn if less than 5 minutes remain, or if the report is at least 20 minutes old. If even the shortest walk reaches the platform at or after departure, we flag a likely miss. These estimates are a guide.</p>
-  <p>We suggest up to three later suburban trains in the next 24 hours, allowing five minutes to board. Keep this tab open for desktop alerts. A configured email watch runs independently. We’ll only notify you when the risk changes.</p>
+ <details><summary>How much delay can I afford?</summary>
+  <p id="limitNote"></p>
+  <p>Use the latest delay at your interchange. We keep the scheduled departure of the next train, even if it’s also late. A short walk gives the earliest plausible arrival at your platform. A longer walk gives a more cautious estimate.</p>
+  <p>We add five minutes for every ten minutes since the last report, up to twenty extra minutes. Less than five minutes spare triggers a warning. Even the short walk reaching departure time means a likely miss. A report aged twenty minutes or more needs checking again. These rules are estimates.</p>
+  <p>Later options allow at least five minutes to board. We check up to 24 hours after your scheduled departure. A +1d time is tomorrow relative to your travel date. Keep this page open for desktop alerts. A configured email watch runs independently.</p>
  </details>
- <footer>Community timetable · <a href="https://github.com/reclaimchennai/India_GTFS/tree/main/delhi" target="_blank" rel="noopener">India GTFS / Northern Railway suburban services</a> · 4 Dec 2026 – 4 Dec 2027. Times in IST. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather by Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. The weather button shares only station coordinates.</footer>
+ </div>
+ <footer>Delhi NCR · Times in IST · <a href="https://github.com/reclaimchennai/India_GTFS/tree/main/delhi" target="_blank" rel="noopener">India GTFS / Northern Railway suburban timetable</a> · 4 Dec 2026 – 4 Dec 2027. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather by Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Weather checks share station coordinates only.</footer>
 </div>

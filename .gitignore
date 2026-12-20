@@ -13,3 +13,6 @@ test-photos/
 /FogSense.json
 /baseline.json
 /train_baseline.py
+
+# Generated, independently validated public demo
+/dist/

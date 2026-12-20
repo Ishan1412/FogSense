@@ -1,83 +1,139 @@
-<div id="fog">
-<div class="intro"><div><h1>Will I catch my next train?</h1><p>Pick your two trains and see how much time you’ll have to change platforms.</p></div><svg class="scene" viewBox="0 0 600 174" aria-hidden="true"><use href="#delhi"/></svg></div>
- <article>
-  <div class="toolbar">
-   <div class="switch"><button id="sampleRail" aria-pressed="true">Try example</button><button id="myRail" aria-pressed="false">My journey</button></div>
-   <small id="nrContext"></small>
-  </div>
-  <div class="fogFields">
-   <label>Travel date<input id="boardDate" type="date"></label>
-   <label>From<select id="nrFrom"></select></label>
-   <label>Change at<select id="nrChange"></select></label>
-   <label>Destination<select id="nrTo"></select></label>
-  </div>
-  <div class="fogFields pair">
-   <label>First train<select id="nrFirst"></select></label>
-   <label>Connecting train<select id="nrSecond"></select></label>
-  </div>
- </article>
- <div id="nrEmpty" role="status" hidden></div>
- <div id="nrActive">
-  <article id="onlineRail" hidden>
-   <div class="row"><h3>Track my connection</h3><small id="boardLabel"></small></div>
-   <p id="boardInfo"></p>
-   <div id="cloudAccess" class="row">
-    <label>Private watch code<input type="password" id="watchCode" autocomplete="off" maxlength="100" placeholder="Deployment owner only"></label>
-    <button id="mailOn" class="dark">Start email watch</button>
-    <button id="mailStatus">Watch status</button>
-    <button id="mailOff">Stop email watch</button>
-   </div>
-   <div class="row"><button id="boardCheck">Check station now</button><small id="boardReply" role="status"></small></div>
-  </article>
-  <div id="nrAlert" class="signal tight" aria-live="polite">
-   <div>
-    <div class="eyebrow" id="signalTag"></div>
-    <h2 id="signalHeading"></h2>
-    <p id="signalDetail"></p>
-    <small id="signalAdvice"></small>
-   </div>
-   <div class="ticket">
-    <div class="row"><span id="ticketStation"></span><b id="gap"></b></div>
-    <div class="timeline"><div><small>Arrival</small><strong id="eta"></strong></div><span>→</span><div><small>At platform</small><strong id="ready"></strong></div><span>→</span><div><small>Departure</small><strong id="dep"></strong></div></div>
-    <small>Platform time includes the longer walk and any extra margin.</small>
-   </div>
-  </div>
-  <div class="fogGrid">
-   <article>
-    <div class="row"><h3>Train update</h3><a href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener">Check NTES ↗</a></div>
-    <p id="updateCaption"></p>
-    <div id="scenarios" class="switch"><button data-delay="0" data-age="0">On time</button><button data-delay="0" data-age="20">Old update</button><button data-delay="30" data-age="12">30 min late</button><button data-delay="45" data-age="2">45 min late</button></div>
-    <div class="fogFields pair">
-     <label>Arrival delay (min)<input id="nrDelay" type="number" min="-60" max="720" value="30"></label>
-     <label>Update age (min)<input id="age" type="number" min="0" max="720" value="12"></label>
-     <label>Shortest walk (min)<input id="walkMin" type="number" min="1" max="90" value="5"></label>
-     <label>Longest walk (min)<input id="walkMax" type="number" min="1" max="120" value="15"></label>
-    </div>
-    <label class="check"><input type="checkbox" id="cancel"> Connecting train reported cancelled</label>
-    <div class="row"><button id="report" class="dark">Apply update</button><button id="watch">Desktop alerts</button></div>
-    <small id="saved" role="status"></small>
-   </article>
-   <article>
-    <div class="row"><h3>Later trains</h3><button id="copyRail">Copy plan</button></div>
-    <p id="backupHint"></p>
-    <div id="backups"></div>
-    <small>Check the platform, running status and your ticket before boarding.</small>
-    <div id="history"></div>
-   </article>
-  </div>
-  <div class="stationWeather"><button id="stationWeather">Check station weather</button><span id="wxNote">The forecast won’t change your train times.</span></div>
- </div>
- <details><summary>When will I get a warning?</summary>
-  <p>Enter the latest delay yourself. We use the scheduled departure for your second train, even if it’s also running late.</p>
-  <p>We allow your longer platform walk plus 5 minutes for every 10 minutes since the last report, capped at 20 minutes. We warn if less than 5 minutes remain, or if the report is at least 20 minutes old. If even the shortest walk reaches the platform at or after departure, we flag a likely miss. These estimates are a guide.</p>
-  <p>We suggest up to three later suburban trains in the next 24 hours, allowing five minutes to board. Keep this tab open for desktop alerts. A configured email watch runs independently. We’ll only notify you when the risk changes.</p>
- </details>
- <footer>Community timetable · <a href="https://github.com/reclaimchennai/India_GTFS/tree/main/delhi" target="_blank" rel="noopener">India GTFS / Northern Railway suburban services</a> · 4 Dec 2026 – 4 Dec 2027. Times in IST. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather by Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. The weather button shares only station coordinates.</footer>
-</div>
+#fog .intro p{max-width:505px}
+.journey{padding:18px var(--pad)}
+.journey .toolbar{margin-bottom:0;padding-bottom:15px}
+.fogFields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px 18px;margin-top:15px}
+.fogFields.pair{grid-template-columns:1fr 1fr}
+#tripInputs{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.saveLine{margin-top:15px}
+.saveLine small{flex:1 1 280px}
+#journeyLine{display:grid;grid-template-columns:auto 1fr auto 1fr auto;gap:24px;align-items:center;padding:17px 0}
+#journeyLine>div{min-width:0}
+#journeyLine b{font-size:20px;line-height:1.2;display:block;letter-spacing:-.03em;overflow-wrap:anywhere}
+#journeyLine>div:nth-child(3),.railLink{text-align:center}
+#journeyLine>div:last-child{text-align:right}
+#journeyLine small{margin-top:3px}
+.railLink{position:relative;isolation:isolate;font-size:13px;color:var(--red);font-weight:bold;background:linear-gradient(var(--red),var(--red)) center/100% 2px no-repeat}
+.railLink span{background:var(--panel);padding:0 9px}
+.railLink:before,.railLink:after{content:'';position:absolute;top:50%;transform:translateY(-50%);width:8px;height:8px;border:2px solid;background:var(--panel);border-radius:100%}
+.railLink:before{left:0}.railLink:after{right:0}
+#steps{display:flex;flex:1;gap:9px}
+#steps button{flex:1;padding:10px 4px;white-space:nowrap}
+#steps button[aria-pressed=true]{background:var(--tint);border-color:var(--red);color:var(--wine);box-shadow:inset 0 0 0 .5px var(--red)}
+#steps time{font-weight:400;margin-right:7px;opacity:.9}
+#playTrip{min-width:151px;padding:10px}
+.signal{display:grid;grid-template-columns:1.18fr 1fr;align-items:center;gap:30px;padding:22px 26px;background:#71301d}
+.signal.room{background:#164c42;--gold:#c9ebb9}
+.signal.miss,.signal.cancelled,.signal.past{background:#762822}
+.signal.stale,.signal.unknown{background:#3b414b}
+.signal h2{font-size:clamp(29px,3vw,37px)}
+.signal small{color:#f7e8d8}
+#signalAdvice{display:block;color:var(--gold);margin-top:7px}
+.ticket{border-left:1px dashed #fff7;padding:3px 0 3px 29px}
+.ticket>.row{font-size:16px}
+#gap{background:var(--gold);color:#352419;font-size:14px;padding:4px 11px;border-radius:4px}
+.timeline{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:8px 0 7px}
+.timeline strong{font-size:clamp(23px,2.3vw,31px);letter-spacing:-.04em;line-height:1.15}
+.timeline span{font-size:21px;color:var(--gold)}
+.timeline div:nth-child(3){text-align:center}
+.timeline div:last-child{text-align:right}
+.fogGrid{display:grid;grid-template-columns:1fr 1.05fr;gap:18px;align-items:start}
+.fogGrid>div{display:grid;min-width:0;gap:16px}
+.fogGrid article{padding:20px 22px}
+.fogGrid article>.row:first-child{min-height:38px}
+#previewAlert{background:#f3eee1}
+.sim{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--wine)}
+.mail{display:flex;align-items:flex-start;gap:13px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:6px;margin:10px 0 12px}
+.mail svg{width:21px;flex:none;stroke:var(--red);fill:none;stroke-width:1.75}
+.mail p{margin-top:4px}
+#backupHint,#updateCaption,#boardInfo{color:var(--muted);font-size:14px;margin:7px 0 14px}
+.backup{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:1fr 1.6fr 1fr;align-items:center;gap:5px}
+.backup:first-child{color:#225547}
+.backup span:nth-child(2){text-align:center;font-weight:700;font-size:17px}
+.backup span:last-child{text-align:right;font-size:14px}
+#backups{margin-bottom:7px}
+.passActions{margin-top:16px}
+.passActions small,#boardReply,.stationWeather small{flex:1 1 140px}
+#history{padding:0 8px;font-weight:bold}
+#history small{margin-top:4px;font-weight:400}
+.check{display:flex;gap:8px;align-items:center;margin:16px 0;font-weight:400}
+.check input{height:18px;width:18px;margin:0;flex:none}
+#saved{margin-top:10px}
+#cloudAccess .row{margin:12px 0}
+.stationWeather{display:flex;align-items:center;gap:14px;margin:18px 0}
+@media(max-width:930px){
+ #journeyLine{gap:10px}
+ #steps time{display:block;margin:0;font-size:12px}
+ #steps button{padding:5px}
+ .signal{padding:18px;gap:18px;grid-template-columns:1fr 1fr}
+ .ticket{padding-left:18px}
+ .fogGrid article{padding:14px}
+ .backup span:nth-child(2){font-size:15px}
+ .backup span:last-child{font-size:13px}
+ .fogFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .railLink span{padding:0 3px}
+}
+@media(max-width:760px){
+ .journey{padding:var(--pad)}
+ .journey .toolbar small{font-size:13px}
+ #journeyLine{gap:6px}
+ #journeyLine b{font-size:16px}
+ #journeyLine small{font-size:12px}
+ .signal,.fogGrid{grid-template-columns:1fr;gap:14px}
+ .ticket{border:0;border-top:1px dashed #fff7;padding:12px 0 0}
+ .timeline strong{font-size:25px}
+ #scenarios{justify-content:center}
+ #steps{flex:1 0 100%;gap:4px}
+ #steps button{white-space:normal;font-size:13px;padding:7px 1px}
+ #playTrip{order:2;width:100%}
+ .stationWeather{flex-wrap:wrap}
+ #fog .intro>div{padding-bottom:0}
+ #fog .scene{width:78%;max-width:300px}
+ .fogGrid:has(#previewAlert:not([hidden])) .options{order:-1}
+ #history{display:none}
+}
+@media(max-width:560px){
+ #journeyLine{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr) 16px minmax(0,1fr);gap:4px;padding:14px 0}
+ .railLink{height:16px}
+ .railLink span,.railLink:before,.railLink:after{display:none}
+ #journeyLine small{line-height:1.35}
+ #journeyLine b{font-size:15px}
+ #fog .intro p{font-size:14px}
+ #fog .scene{max-width:230px}
+ .fogFields{grid-template-columns:1fr;gap:10px}
+ .fogFields.pair{gap:10px}
+ .fogFields label{font-size:13px}
+ .timeline strong{font-size:22px}
+ .timeline small{font-size:12px}
+ .backup{grid-template-columns:auto 1fr auto}
+ .backup span:nth-child(2){font-size:14px}
+ .signal{padding:16px}
+}
 
-#onlineRail{margin:14px 0}
-#onlineRail .row{flex-wrap:wrap;gap:10px}
-#onlineRail p{color:var(--muted);margin:8px 0 14px}
-#cloudAccess{align-items:end;margin-bottom:14px}
-#cloudAccess label,#boardReply{flex:1 1 210px}
-#boardReply{line-height:1.5}
+#metroCompare{margin-top:7px}
+#metroDetails{margin-top:12px;padding:12px 0 0}
+#metroDetails label{margin-top:14px}
+#metroSteps{padding:0;margin:18px 0;list-style:none}
+#metroSteps li{border-left:4px solid var(--routeColor,var(--edge));padding:5px 0 5px 12px;margin:5px 0}
+#metroSteps time{font-weight:700;margin-right:9px}
+#metroSteps small{margin-top:2px}
+#fog :is(.check,summary){min-height:30px}
+@media(max-width:560px){
+ .journey .toolbar{gap:7px;padding-bottom:10px}
+ .journey .toolbar small{font-size:12px}
+ #steps button{font-size:12px}
+ #fog .scene{max-width:210px}
+ .timeline strong{font-size:clamp(19px,5.5vw,24px)}
+ #ticketStation{font-size:14px}
+}
+
+#weatherHours{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#weatherHours div{background:var(--panel);padding:12px 16px;border-radius:6px;border:1px solid var(--line)}
+#weatherHours .arrivalHour{background:var(--tint);border-color:var(--red)}
+#weatherHours b{font-size:20px}
+@media(max-width:560px){#weatherHours{grid-template-columns:1fr 1fr}}
+.fogJump{display:none}
+@media(max-width:760px){
+ .fogJump{display:flex;gap:16px;flex-wrap:wrap;margin:-8px 0 10px}
+ .fogJump a{display:inline-flex;align-items:center;min-height:40px;font-size:13px}
+ #fog :is(#updates,#nextTrains,#previewAlert,#nrAlert){scroll-margin-top:12px}
+}

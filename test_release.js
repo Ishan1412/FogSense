@@ -1,0 +1,42 @@
+// Build the exact cloud function with python3 release/build.py before running.
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const {handler}=require('./dist/function')
+const query={"from":"r:sonipat","to":"p:iiit","date":"2026-12-21","earliest":0,"deadline":600,"buffer":10,"pace":70,"maxWalk":1400,"excludeTrain":"","delay":15,"method":"latest"}
+const get=path=>handler({httpMethod:'GET',resource:path})
+const send=(data,path='/plan')=>handler({httpMethod:'POST',resource:path,body:JSON.stringify(data)})
+async function test(){
+ const stack=JSON.parse(fs.readFileSync('dist/stack.json'))
+ const params=Object.fromEntries(JSON.parse(fs.readFileSync('dist/parameters.json')).map(p=>[p.ParameterKey,p.ParameterValue]))
+ const pieces=stack.Resources.Web.Properties.Code.ZipFile['Fn::Join'][1]
+ assert.equal(pieces.map(v=>typeof v==='string'?v:params[v.Ref]).join(''),fs.readFileSync('dist/function/index.js','utf8'))
+ const home=await get('/')
+ assert.equal(home.statusCode,200)
+ assert.equal(home.body,fs.readFileSync('dist/index.html','utf8'))
+ assert.match(home.body,/F-series trains and delays are fictional/)
+ assert.doesNotMatch(home.body,/64002-430|64406-560|Northern Railway suburban timetable/)
+ const section=id=>JSON.parse(home.body.split('id="'+id+'">')[1].split('</script>')[0])
+ const rail=section('nr-data')
+ assert.deepEqual(rail,require('./release/sample.json'))
+ assert.equal(rail.trips.length,15)
+ assert.deepEqual(JSON.parse((await get('/metro')).body),require('./transit/network.json'))
+ const result=await send(query)
+ assert.equal(result.statusCode,200)
+ const logged=require('./demo/aws-check.json')
+ assert.deepEqual(logged.request,query)
+ assert.deepEqual(logged.response,JSON.parse(result.body))
+ assert.equal(logged.checks.pageBytes,Buffer.byteLength(home.body))
+ const {trials}=JSON.parse(result.body)
+ assert.deepEqual(trials.map(t=>[t.delay,t.depart,t.arrive,t.train,t.fits]),[
+  [0,420,574,'F102',true],[5,420,578,'F102',true],[10,420,583,'F102',true],[15,420,588,'F102',true],
+  [20,402,574,'F101',true],[25,402,581,'F101',true],[30,402,586,'F101',true]])
+ for(const change of [{from:null},{from:query.to},{date:'2026-12-32'},{deadline:-1},{maxWalk:50000},{excludeTrain:'other'},{buffer:[10]}])
+  assert.equal((await send({...query,...change})).statusCode,400)
+ assert.equal((await send({big:'a'.repeat(1024)})).statusCode,413)
+ const a=Array(144).fill(40)
+ assert.deepEqual(JSON.parse((await send({reference:a,current:a.map(()=>20)},'/')).body),{tiles:144,loss:50})
+ assert.equal((await send({reference:a,current:[-1]},'/')).statusCode,400)
+ assert.equal((await get('/watch')).statusCode,404)
+ console.log('Public release passed • sample isolation, inline package, 7 journeys, contrast, rejection paths')
+}
+test().catch(err=>{console.error(err.message.slice(0,300));process.exitCode=1})

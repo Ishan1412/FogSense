@@ -7,7 +7,7 @@ const assert=require('node:assert/strict')
 process.chdir(__dirname)
 const page=fs.readFileSync('index.html','utf8')
 const featureCode=page.slice(page.indexOf('function cityFeatures'),page.indexOf('function sampleGrid'))
-const {cityFeatures,cityPredict}=new Function(featureCode+';return {cityFeatures,cityPredict}')()
+const {cityFeatures,cityPredict,cityRanking,photoQuality}=new Function(featureCode+';return {cityFeatures,cityPredict,cityRanking,photoQuality}')()
 const labels=['No fog','Medium fog','Dense fog']
 const samplesPerClass=500, bytes=128*64*3
 const cacheDir='.fog-cache'
@@ -50,7 +50,7 @@ function readRows(filename){
   const id=i%samplesPerClass+1,label=Math.floor(i/samplesPerClass)
   const dark=new Uint8Array(8192)
   for(let j=0;j<8192;j++)dark[j]=Math.min(pixels[j*3],pixels[j*3+1],pixels[j*3+2])
-  rows.push({id,label,x:cityFeatures(pixels),thumb:thumbnail(pixels),dark:dark.sort()[81]})
+  rows.push({id,label,x:cityFeatures(pixels),quality:photoQuality(pixels),thumb:thumbnail(pixels),dark:dark.sort()[81]})
  }
  return rows
 }
@@ -127,12 +127,21 @@ function main(){
  })
  const lambda=tuning.reduce((a,b)=>a.correct>=b.correct?a:b).lambda
  const model=fit(train,lambda)
- const report={dataset:files[0].split('.')[0],labels,featureCount:train[0].x.length,cutoffs,tuning,lambda}
+ // Flag the least separated 15% of validation scores. This is a score
+ // gap, not a probability. The test split never sets the cutoff.
+ const gaps=validation.map(r=>cityRanking(r.x,model).margin).sort((a,b)=>a-b)
+ model.cautionGap=gaps[Math.floor(gaps.length*.15)]
+ const original=fit(train.map(r=>({label:r.label,x:r.x.slice(0,113)})),.1)
+ const report={cautionGap:model.cautionGap,dataset:files[0].split('.')[0],labels,featureCount:train[0].x.length,cutoffs,tuning,lambda}
  for(const [name,subset] of Object.entries(partitions)){
   const sceneIds=subset.filter(r=>r.label===0).map(r=>r.id)
   const lda=evaluate(subset,r=>cityPredict(r.x,model))
   const brightness=evaluate(subset,r=>r.dark<=cutoffs[0]?0:r.dark<=cutoffs[1]?1:2)
-  report[name]={sceneIds,lda,brightness}
+  const originalLda=evaluate(subset,r=>cityPredict(r.x.slice(0,113),original))
+  const lowMargin=subset.filter(r=>cityRanking(r.x,model).uncertain)
+  const qualityRejected=subset.filter(r=>r.quality).length
+  const flagged={total:lowMargin.length,correct:lowMargin.filter(r=>cityPredict(r.x,model)===r.label).length}
+  report[name]={sceneIds,lda,brightness,originalLda,flagged,qualityRejected}
   console.log(name,lda,brightness)
  }
  const updated=page.replace(/^const cityModel=.*$/m,'const cityModel='+JSON.stringify(model))

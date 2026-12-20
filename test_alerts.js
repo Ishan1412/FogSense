@@ -10,6 +10,15 @@ const trip={date:'2026-12-18',from:'sonipat',via:'old_delhi',to:'ghaziabad',
 const at=time=>Date.parse(trip.date+'T'+time+':00+05:30')
 let now=at('08:15'),calls=0,record,board
 const messages=[]
+// Save only non-sensitive, deterministic fixture output. Never include SDK requests.
+const replay=[]
+async function capture(time,expected,age){
+ const state=JSON.parse((await request('status')).body)
+ assert.equal(state.level,expected)
+ assert.equal(state.stamp,now-age*60000)
+ replay.push({time,delay:state.delay,age,level:state.level,backup:state.level==='room'?null:state.backup,
+  message:state.level==='room'&&!messages.length?null:messages.at(-1)})
+}
 function fixture(eta,second='upcoming'){
  const row=(number,stop,live)=>({train:{number},stop:{...stop,day:1,isHalt:true},live:{...live,startDate:trip.date}})
  return {success:true,meta:{timestamp:new Date(now).toISOString()},data:{station:{code:'DLI'},trains:[
@@ -19,6 +28,7 @@ function fixture(eta,second='upcoming'){
 const j=journey(trip,now)
 assert.throws(()=>journey({...trip,via:'other'},now))
 assert.throws(()=>journey({...trip,minimum:55},now))
+assert.throws(()=>journey({...trip,date:'2027-02-29'},Date.parse('2027-03-01T08:15:00+05:30')),/Invalid boarding date/)
 assert.throws(()=>journey(trip,at('09:20')))
 for(const change of [
  d=>d.data.trains[0].live.startDate='2026-12-17',
@@ -35,6 +45,16 @@ for(const change of [
 }
 assert.equal(summarize(j,fixture('08:35','cancelled'),now).level,'cancelled')
 assert.equal(summarize(j,fixture('08:35','departed'),now).level,'departed')
+assert.equal(summarize(j,fixture('10:35'),now).backup,'64112')
+const noBackup=fixture('09:05')
+noBackup.data.trains.push({train:{number:'64903'},stop:{day:1,isHalt:true,departure:'09:30'},
+ live:{type:'cancelled',startDate:trip.date}})
+const alternative=summarize(j,noBackup,now)
+assert.deepEqual(alternative.excluded,['64903-570'])
+assert.equal(alternative.backup,'64404')
+const incomplete=fixture('09:20')
+incomplete.data.trains.pop()
+assert.equal(summarize(j,incomplete,now).level,'unknown')
 const cancelled=fixture('08:35')
 cancelled.data.trains[0].live.type='cancelled'
 assert.equal(summarize(j,cancelled,now).level,'firstCancelled')
@@ -73,33 +93,56 @@ const fetchBoard=async(url,opts)=>{
 }
 const worker=Resources.Monitor.Properties
 assert.equal(worker.Events.Check.Properties.Schedule,'rate(5 minutes)')
-const build=new Function('module','require','process','fetch','Date',worker.InlineCode)
+const samPath=process.argv.indexOf('--sam-build')
+const source=samPath===-1?worker.InlineCode:require('node:fs').readFileSync(process.argv[samPath+1],'utf8')
+assert.equal(source,worker.InlineCode,'SAM output must match the packaged alert handler')
+const build=new Function('module','require','process','fetch','Date',source)
 build(mod,testRequire,{env:{WATCH_CODE:code,RAILRADAR_API_KEY:'fixture'}},fetchBoard,class extends Date{static now(){return now}})
 const {handler}=mod.exports
 const request=action=>handler({httpMethod:'POST',headers:{'X-Watch-Code':code},body:JSON.stringify({action,trip})})
 const tick=()=>handler({source:'aws.events','detail-type':'Scheduled Event'})
 async function test(){
  assert.equal((await handler({})).statusCode,403)
+ const post=(body,secret=code)=>handler({httpMethod:'POST',headers:{'x-watch-code':secret},body})
+ assert.equal((await post('{"action":"start"}','x'.repeat(code.length))).statusCode,403)
+ for(const body of ['{','null','[]','{"action":"tick"}','{"action":"start","trip":null}',
+                    JSON.stringify({action:'start',trip:{...trip,date:[trip.date]}}),' '.repeat(1501)]){
+  const result=await post(body)
+  assert.equal(result.statusCode,400,'Malformed request must be rejected: '+body.slice(0,50))
+ }
+ assert.equal(record,undefined)
+ assert.equal(calls,0)
+ assert.equal(messages.length,0)
  assert.equal((await request('start')).statusCode,200)
  assert.equal((await request('start')).statusCode,400)
  assert.equal(calls,0)
  now=at('08:20');board=fixture('08:35')
  await tick();assert.equal(messages.length,0)
+ await capture('08:20','room',0)
  now=at('08:25');board=fixture('09:05')
+ board.meta.timestamp=new Date(now-12*60000).toISOString()
  await Promise.all([tick(),tick()]);assert.equal(calls,2)
  assert.equal(messages.length,1);assert.match(messages[0],/Tight connection.*64903/)
+ await capture('08:25','tight',12)
  now=at('08:30');await tick();assert.equal(messages.length,1)
  now=at('08:35');board=fixture('09:20')
+ board.meta.timestamp=new Date(now-2*60000).toISOString()
  await tick();assert.equal(messages.length,2);assert.match(messages[1],/Likely missed.*64404/)
  assert.equal(JSON.parse((await request('status')).body).level,'miss')
+ await capture('08:35','miss',2)
  now=at('08:40');board=undefined;await tick()
  assert.equal(messages.length,3);assert.match(messages[2],/unavailable/)
  now=at('08:45');board=fixture('08:45');await tick()
  assert.equal(messages.length,4);assert.match(messages[3],/Time to change/)
+ await capture('08:45','room',0)
  now=at('09:20');await tick();assert.equal(calls,6)
  await request('stop');assert.equal(record,undefined)
  await tick();assert.equal(calls,6)
  assert.equal((await run('check',trip,{board:async()=>{throw Error('offline')}},at('08:55'))).level,'unknown')
+ const snapshot={trip,steps:replay}
+ if(process.argv.includes('--record'))require('node:fs').writeFileSync(__dirname+'/transit/replay.json',JSON.stringify(snapshot)+'\n')
+ else assert.deepEqual(snapshot,require('./transit/replay.json'),'Verify alert changes before re-recording the example')
+ if(samPath!==-1)console.log('SAM Monitor handler matched the four replay steps. AWS clients simulated.')
  console.log('Simulated email sequence (no delivery):')
  for(const m of messages)console.log(m)
  console.log('Passed board matching, cancellation, stale data, auth, scheduling, duplicate checks, fallback, recovery, expiry and stop.')

@@ -11,11 +11,15 @@ const title={room:'Time to change',tight:'Tight connection',miss:'Likely missed 
  unknown:'Train update unavailable',stale:'Old station update'}
 class InputError extends Error {}
 function journey(input,now){
+ if(!input||typeof input!=='object'||Array.isArray(input))throw new InputError('Invalid journey.')
  const {date,from,via,to,first,second,minimum,maximum}=input
- const base=Date.parse(date+'T00:00:00+05:30')
- if(!Object.hasOwn(boardCodes,via)||!Number.isFinite(base)||date<feed.start||date>feed.end||
+ if(![date,from,via,to,first,second].every(v=>typeof v==='string')||
+    !/^\d{4}-\d{2}-\d{2}$/.test(date)||!Object.hasOwn(boardCodes,via)||date<feed.start||date>feed.end||
     !Number.isInteger(minimum)||!Number.isInteger(maximum)||minimum<1||minimum>90||maximum<minimum||maximum>120)
   throw new InputError('Check your date, supported interchange and walking times.')
+ const utc=Date.parse(date+'T00:00:00Z')
+ if(!Number.isFinite(utc)||new Date(utc).toISOString().slice(0,10)!==date)throw new InputError('Invalid boarding date.')
+ const base=Date.parse(date+'T00:00:00+05:30')
  const rows=index.services(date)
  const key=r=>r.train+'-'+r.start
  const one=index.options(rows,from,via,0,1440).find(r=>key(r)===first)
@@ -55,23 +59,29 @@ function summarize(j,board,now){
  const delay=Math.round((eta-base)/minute)-one.arrive
  const usable=['upcoming','at-station','departed'].includes(a?.type)&&Number.isFinite(delay)&&delay>=-60&&delay<=720
  let level='unknown',risk,backup
+ const excluded=[]
  if(a?.type==='cancelled')level='firstCancelled'
  else if(usable){
   risk=transferRisk({arrival:one.arrive,departure:two.start,delay,age:Math.max(0,age),
    minimum,maximum,now:Math.floor((now-base)/minute),cancelled:b?.type==='cancelled'})
   level=risk.level
   if(b?.type==='departed')level='departed'
-  if(level==='room'&&!secondLive)level='unknown'
-  backup=backupServices(j.later.filter(r=>!['cancelled','departed'].includes(find(r,'departure',r.start)?.type)),two,risk)[0]
+  if(!secondLive)level='unknown'
+  const available=j.later.filter(r=>{
+   if(!['cancelled','departed'].includes(find(r,'departure',r.start)?.type))return true
+   excluded.push(r.train+'-'+r.start)
+   return false
+  })
+  backup=backupServices(available,two,risk)[0]
  }else if(b?.type==='cancelled')level='cancelled'
  else if(b?.type==='departed')level='departed'
- const detail=[title[level]||'Check departure',j.via+' · #'+one.train+' → #'+two.train+' at '+clock(two.start)+' IST.',
+ const detail=[(title[level]||'Check departure')+'.',j.via+' · #'+one.train+' → #'+two.train+' at '+clock(two.start)+' IST.',
   risk?'Expected arrival '+clock(risk.eta)+'. Walk '+minimum+'–'+maximum+' min.':'',
   level==='unknown'?'No reliable match for both trains. Check the station display.':'',
-  backup&&level!=='room'?'Timetable option #'+backup.train+' at '+clock(backup.start)+(backup.start>=1440?' (next day)':'')+'.':'',
+  backup&&level!=='room'&&level!=='unknown'?'Timetable option #'+backup.train+' at '+clock(backup.start)+(backup.start>=1440?' (next day)':'')+'.':'',
   'Verify before boarding.'].filter(Boolean).join(' ')
  return {level,detail,delay:risk?delay:null,stamp:valid?stamp:null,cancelled:b?.type==='cancelled',
-  secondLive,backup:backup?.train||null}
+  secondLive,excluded,backup:level==='unknown'?null:backup?.train||null}
 }
 async function check(j,now,board){
  if(now<j.end-60*minute)return {level:'waiting',detail:'Monitoring starts at '+clock(j.two.start-60)+' IST, one hour before departure.'}
@@ -153,11 +163,14 @@ async function handler(event){
   return response(403,{detail:'Enter the private watch code for this deployment.'})
  try{
   if(event.httpMethod!=='POST'||event.isBase64Encoded||typeof event.body!=='string'||event.body.length>1500)throw new InputError('Invalid request.')
-  const {action,trip}=JSON.parse(event.body)
+  let request
+  try{request=JSON.parse(event.body)}catch{throw new InputError('Expected a JSON request.')}
+  if(!request||typeof request!=='object'||Array.isArray(request))throw new InputError('Invalid request.')
+  const {action,trip}=request
   if(!['start','check','stop','status'].includes(action))throw new InputError('Invalid action.')
   return response(200,await run(action,trip||{},awsIO()))
  }catch(e){
-  if(e instanceof InputError||e instanceof SyntaxError)return response(400,{detail:e.message})
+  if(e instanceof InputError)return response(400,{detail:e.message})
   return response(503,{detail:'Monitor unavailable. Try again or enter a manual update.'})
  }
 }

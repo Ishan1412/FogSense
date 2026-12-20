@@ -3,9 +3,9 @@ const fs=require('node:fs')
 const vm=require('node:vm')
 const source=fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[2].split('</script>')[0]
 new vm.Script(source)
-const {routes,demoData,dateAt,visibility,hourly,compareWindows}=new Function(
+const {routes,demoData,dateAt,visibility,hourly,compareWindows,trafficScenarios}=new Function(
  source.slice(source.indexOf('const routes='),source.indexOf('const by='))+
- ';return {routes,demoData,dateAt,visibility,hourly,compareWindows}')()
+ ';return {routes,demoData,dateAt,visibility,hourly,compareWindows,trafficScenarios}')()
 const stops=routes[0][2]
 const demo=compareWindows(stops,demoData(),420,540,50,10,1000)
 assert.equal(demo.best.departure,465)
@@ -37,3 +37,10 @@ for(const [name,minutes,route] of routes){
  assert(route.slice(1).every((p,i)=>p[3]>route[i][3]))
 }
 console.log('Planner checks passed for windows, buffers, missing data, units, IST and route timing')
+const scenarios=trafficScenarios(stops,demoData(),465,540,50,10,1000)
+assert.deepEqual(scenarios.map(s=>[s.arrival,s.margin,s.meets]),[[515,15,true],[530,0,true],[545,-15,false]])
+assert(scenarios[1].min>scenarios[0].min)
+assert.equal(scenarios[0].at,'Akshardham')
+assert.equal(trafficScenarios(stops,sparse,465,540,50,10,1000)[0].min,null)
+assert.equal(trafficScenarios(stops,demoData(),1400,1435,30,0,1000)[1].min,null)
+console.log('Passed traffic scenarios, buffer loss, missing weather and day rollover')

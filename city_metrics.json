@@ -1,11 +1,12 @@
 {
+  "cautionGap": 2.1032567314723565,
   "dataset": "4e3090a1ac8bb53cf1db3dc8f2d7d175f9ef447bf470d5b5afa3d811887c0d89",
   "labels": [
     "No fog",
     "Medium fog",
     "Dense fog"
   ],
-  "featureCount": 113,
+  "featureCount": 273,
   "cutoffs": [
     34,
     46
@@ -13,42 +14,42 @@
   "tuning": [
     {
       "lambda": 1,
-      "correct": 190
+      "correct": 200
     },
     {
       "lambda": 0.3,
-      "correct": 197
+      "correct": 205
     },
     {
       "lambda": 0.1,
-      "correct": 198
+      "correct": 207
     },
     {
       "lambda": 0.03,
-      "correct": 197
+      "correct": 208
     },
     {
       "lambda": 0.01,
-      "correct": 195
+      "correct": 210
     },
     {
       "lambda": 0.003,
-      "correct": 198
+      "correct": 208
     },
     {
       "lambda": 0.001,
-      "correct": 197
+      "correct": 207
     },
     {
       "lambda": 0.0003,
-      "correct": 198
+      "correct": 205
     },
     {
       "lambda": 0.0001,
-      "correct": 198
+      "correct": 202
     }
   ],
-  "lambda": 0.1,
+  "lambda": 0.01,
   "train": {
     "sceneIds": [
       1,
@@ -403,25 +404,25 @@
       350
     ],
     "lda": {
-      "correct": 934,
+      "correct": 1011,
       "total": 1050,
-      "accuracy": 0.8895238095238095,
-      "macroF1": 0.8899653732691538,
+      "accuracy": 0.9628571428571429,
+      "macroF1": 0.9630973920725513,
       "matrix": [
         [
-          314,
-          35,
-          1
+          336,
+          14,
+          0
         ],
         [
-          33,
-          298,
-          19
+          7,
+          340,
+          3
         ],
         [
           0,
-          28,
-          322
+          15,
+          335
         ]
       ]
     },
@@ -447,7 +448,35 @@
           295
         ]
       ]
-    }
+    },
+    "originalLda": {
+      "correct": 934,
+      "total": 1050,
+      "accuracy": 0.8895238095238095,
+      "macroF1": 0.8899653732691538,
+      "matrix": [
+        [
+          314,
+          35,
+          1
+        ],
+        [
+          33,
+          298,
+          19
+        ],
+        [
+          0,
+          28,
+          322
+        ]
+      ]
+    },
+    "flagged": {
+      "total": 78,
+      "correct": 49
+    },
+    "qualityRejected": 0
   },
   "validation": {
     "sceneIds": [
@@ -528,25 +557,25 @@
       425
     ],
     "lda": {
-      "correct": 198,
+      "correct": 210,
       "total": 225,
-      "accuracy": 0.88,
-      "macroF1": 0.8818388424835201,
+      "accuracy": 0.9333333333333333,
+      "macroF1": 0.9336725197364754,
       "matrix": [
         [
-          65,
-          10,
+          70,
+          5,
           0
         ],
         [
-          5,
-          67,
-          3
+          4,
+          69,
+          2
         ],
         [
           0,
-          9,
-          66
+          4,
+          71
         ]
       ]
     },
@@ -572,7 +601,35 @@
           73
         ]
       ]
-    }
+    },
+    "originalLda": {
+      "correct": 198,
+      "total": 225,
+      "accuracy": 0.88,
+      "macroF1": 0.8818388424835201,
+      "matrix": [
+        [
+          65,
+          10,
+          0
+        ],
+        [
+          5,
+          67,
+          3
+        ],
+        [
+          0,
+          9,
+          66
+        ]
+      ]
+    },
+    "flagged": {
+      "total": 34,
+      "correct": 27
+    },
+    "qualityRejected": 0
   },
   "test": {
     "sceneIds": [
@@ -653,25 +710,25 @@
       500
     ],
     "lda": {
-      "correct": 192,
+      "correct": 200,
       "total": 225,
-      "accuracy": 0.8533333333333334,
-      "macroF1": 0.8511748032874794,
+      "accuracy": 0.8888888888888888,
+      "macroF1": 0.8889663760896638,
       "matrix": [
         [
-          74,
-          1,
+          70,
+          5,
           0
         ],
         [
-          16,
-          55,
+          8,
+          63,
           4
         ],
         [
-          0,
-          12,
-          63
+          1,
+          7,
+          67
         ]
       ]
     },
@@ -697,6 +754,34 @@
           68
         ]
       ]
-    }
+    },
+    "originalLda": {
+      "correct": 192,
+      "total": 225,
+      "accuracy": 0.8533333333333334,
+      "macroF1": 0.8511748032874794,
+      "matrix": [
+        [
+          74,
+          1,
+          0
+        ],
+        [
+          16,
+          55,
+          4
+        ],
+        [
+          0,
+          12,
+          63
+        ]
+      ]
+    },
+    "flagged": {
+      "total": 26,
+      "correct": 15
+    },
+    "qualityRejected": 0
   }
 }

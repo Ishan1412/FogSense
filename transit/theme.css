@@ -107,3 +107,13 @@ output{display:block}
  .signal,.hero,output{margin:13px 0}
 }
 @media(max-width:375px){header nav svg{display:none}.switch button{padding:10px 5px}}
+#camera .overlap{position:relative;display:flow-root}
+#camera #lossMap{position:absolute;left:0;bottom:0;background:transparent;pointer-events:none}
+#lossTools{margin:15px 0 10px}
+#lossStats{flex:1 1 280px}
+#lossKey{display:flex;gap:8px 14px;align-items:center;margin-top:12px;flex-wrap:wrap}
+#lossKey span{font-size:13px;font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+#lossKey span:before{content:'';height:12px;width:12px;border-radius:3px;background:#1b5a56}
+#lossKey span:nth-child(2):before{background:#e99524}
+#lossKey span:nth-child(3):before{background:#91281f}
+#removePhoto{margin-top:12px}

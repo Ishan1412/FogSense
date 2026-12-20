@@ -1,0 +1,19 @@
+{"sample":true,"start":"2026-12-07","end":"2027-12-04",
+"stops":{"sonipat":["Sonipat",28.994,77.013],"adarsh_nagar":["Adarsh Nagar",28.7145,77.167],"old_delhi":["Old Delhi",28.661,77.228],"ghaziabad":["Ghaziabad",28.653,77.428],"narela":["Narela",28.849,77.089],"sahibabad":["Sahibabad",28.679,77.358]},
+"trips":[
+["F100","1111111",[["sonipat",335,335],["narela",351,352],["adarsh_nagar",383,384],["old_delhi",408,408]]],
+["F101","1111111",[["sonipat",412,412],["narela",431,432],["adarsh_nagar",459,461],["old_delhi",492,492]]],
+["F102","1111111",[["sonipat",430,430],["narela",449,450],["adarsh_nagar",476,478],["old_delhi",515,515]]],
+["F103","1111111",[["sonipat",452,452],["narela",473,474],["adarsh_nagar",500,501],["old_delhi",532,532]]],
+["F104","1111111",[["sonipat",533,533],["narela",552,553],["adarsh_nagar",581,583],["old_delhi",615,615]]],
+["F201","1111111",[["old_delhi",560,560],["sahibabad",584,585],["ghaziabad",607,607]]],
+["F202","1111111",[["old_delhi",570,570],["sahibabad",594,596],["ghaziabad",614,614]]],
+["F203","1111111",[["old_delhi",590,590],["sahibabad",615,616],["ghaziabad",635,635]]],
+["F204","1111111",[["old_delhi",628,628],["sahibabad",650,652],["ghaziabad",676,676]]],
+["F205","1111111",[["old_delhi",680,680],["ghaziabad",729,729]]],
+["F301","1111111",[["ghaziabad",951,951],["sahibabad",971,972],["old_delhi",998,998]]],
+["F302","1111111",[["ghaziabad",1010,1010],["sahibabad",1031,1032],["old_delhi",1062,1062]]],
+["F401","1111111",[["old_delhi",1035,1035],["adarsh_nagar",1064,1066],["narela",1094,1095],["sonipat",1111,1111]]],
+["F402","1111111",[["old_delhi",1107,1107],["adarsh_nagar",1139,1140],["narela",1164,1165],["sonipat",1186,1186]]],
+["F403","1111111",[["old_delhi",1162,1162],["adarsh_nagar",1190,1192],["narela",1221,1222],["sonipat",1240,1240]]]
+]}

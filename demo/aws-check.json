@@ -1,0 +1,87 @@
+{
+  "description": "Recorded AWS API Gateway test invocation of the FogSense sample release",
+  "date": "2026-12-20",
+  "region": "ap-southeast-2",
+  "method": "POST",
+  "path": "/plan",
+  "status": 200,
+  "request": {
+    "from": "r:sonipat",
+    "to": "p:iiit",
+    "date": "2026-12-21",
+    "earliest": 0,
+    "deadline": 600,
+    "buffer": 10,
+    "pace": 70,
+    "maxWalk": 1400,
+    "excludeTrain": "",
+    "delay": 15,
+    "method": "latest"
+  },
+  "response": {
+    "sample": true,
+    "trials": [
+      {
+        "delay": 0,
+        "depart": 420,
+        "arrive": 574,
+        "fits": true,
+        "train": "F102"
+      },
+      {
+        "delay": 5,
+        "depart": 420,
+        "arrive": 578,
+        "fits": true,
+        "train": "F102"
+      },
+      {
+        "delay": 10,
+        "depart": 420,
+        "arrive": 583,
+        "fits": true,
+        "train": "F102"
+      },
+      {
+        "delay": 15,
+        "depart": 420,
+        "arrive": 588,
+        "fits": true,
+        "train": "F102"
+      },
+      {
+        "delay": 20,
+        "depart": 402,
+        "arrive": 574,
+        "fits": true,
+        "train": "F101"
+      },
+      {
+        "delay": 25,
+        "depart": 402,
+        "arrive": 581,
+        "fits": true,
+        "train": "F101"
+      },
+      {
+        "delay": 30,
+        "depart": 402,
+        "arrive": 586,
+        "fits": true,
+        "train": "F101"
+      }
+    ]
+  },
+  "clock": "Minutes after midnight IST",
+  "checks": {
+    "pageStatus": 200,
+    "pageBytes": 299349,
+    "sampleNotice": true,
+    "metroStations": 288,
+    "contrastStatus": 200,
+    "contrast": {
+      "tiles": 144,
+      "loss": 50
+    }
+  }
+}

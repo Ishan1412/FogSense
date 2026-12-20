@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const vm=require('node:vm')
-const source=fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[2].split('</script>')[0]
+const source=fs.readFileSync(__dirname+'/../index.html','utf8').split('<script>')[2].split('</script>')[0]
 new vm.Script(source)
 const {routes,demoData,dateAt,visibility,hourly,compareWindows,trafficScenarios}=new Function(
  source.slice(source.indexOf('const routes='),source.indexOf('const by='))+

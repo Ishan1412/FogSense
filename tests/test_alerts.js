@@ -3,8 +3,8 @@
 'use strict'
 const assert=require('node:assert/strict')
 const {createRequire}=require('node:module')
-const {run,journey,summarize}=require('./alerts')
-const {Resources}=require('./FogSense.json')
+const {run,journey,summarize}=require('../alerts')
+const {Resources}=require('../FogSense.json')
 const trip={date:'2026-12-18',from:'sonipat',via:'old_delhi',to:'ghaziabad',
  first:'64002-430',second:'64406-560',minimum:5,maximum:15}
 const at=time=>Date.parse(trip.date+'T'+time+':00+05:30')
@@ -140,8 +140,8 @@ async function test(){
  await tick();assert.equal(calls,6)
  assert.equal((await run('check',trip,{board:async()=>{throw Error('offline')}},at('08:55'))).level,'unknown')
  const snapshot={trip,steps:replay}
- if(process.argv.includes('--record'))require('node:fs').writeFileSync(__dirname+'/transit/replay.json',JSON.stringify(snapshot)+'\n')
- else assert.deepEqual(snapshot,require('./transit/replay.json'),'Verify alert changes before re-recording the example')
+ if(process.argv.includes('--record'))require('node:fs').writeFileSync(__dirname+'/../transit/replay.json',JSON.stringify(snapshot)+'\n')
+ else assert.deepEqual(snapshot,require('../transit/replay.json'),'Verify alert changes before re-recording the example')
  if(samPath!==-1)console.log('SAM Monitor handler matched the four replay steps. AWS clients simulated.')
  console.log('Simulated email sequence (no delivery):')
  for(const m of messages)console.log(m)

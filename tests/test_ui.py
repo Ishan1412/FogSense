@@ -6,7 +6,7 @@ import tempfile
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 PREFERENCES = """
 user_pref("browser.dom.window.dump.enabled", true);
 user_pref("datareporting.healthreport.uploadEnabled", false);
@@ -30,7 +30,7 @@ def run(firefox, width, sample=False):
         profile.mkdir()
         (profile / 'user.js').write_text(PREFERENCES)
         html = (ROOT / ('demo/FogSense-sample.html' if sample else 'index.html')).read_text()
-        checks = (ROOT / ('test_sample.js' if sample else 'test_ui.js')).read_text()
+        checks = (ROOT / 'tests' / ('test_sample.js' if sample else 'test_ui.js')).read_text()
         page = directory / 'check.html'
         page.write_text(html.replace('</head>', PRELUDE + '</head>', 1)
                         .replace('</body>', '<script>\n' + checks + '\n</script></body>'))

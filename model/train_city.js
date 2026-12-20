@@ -1,10 +1,10 @@
-// Run python3 city_data.py first. Training requires Node.js and no npm packages.
+// Run python3 model/city_data.py first. Training requires Node.js and no npm packages.
 'use strict'
 const fs=require('node:fs')
 const path=require('node:path')
 const crypto=require('node:crypto')
 const assert=require('node:assert/strict')
-process.chdir(__dirname)
+process.chdir(path.join(__dirname,'..'))
 const page=fs.readFileSync('index.html','utf8')
 const featureCode=page.slice(page.indexOf('function cityFeatures'),page.indexOf('function sampleGrid'))
 const {cityFeatures,cityPredict,cityRanking,photoQuality}=new Function(featureCode+';return {cityFeatures,cityPredict,cityRanking,photoQuality}')()
@@ -147,6 +147,6 @@ function main(){
  const updated=page.replace(/^const cityModel=.*$/m,'const cityModel='+JSON.stringify(model))
  assert(updated.includes('const cityModel={'))
  fs.writeFileSync('index.html',updated)
- fs.writeFileSync('city_metrics.json',JSON.stringify(report,null,2)+'\n')
+ fs.writeFileSync('model/city_metrics.json',JSON.stringify(report,null,2)+'\n')
 }
 main()

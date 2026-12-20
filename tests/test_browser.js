@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const vm = require('node:vm')
-const script = fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[1].split('</script>')[0]
+const script = fs.readFileSync(__dirname+'/../index.html','utf8').split('<script>')[1].split('</script>')[0]
 new vm.Script(script)
 const context = {}
 vm.runInNewContext(script.slice(script.indexOf('function measure'),script.indexOf('function updateOverlay')),context)
@@ -20,7 +20,7 @@ console.log(cases.length,'browser calculation cases match Python')
 const {cityModel,cityPredict,cityFeatures,sampleGrid,cityRanking,photoQuality}=new Function(
  script.slice(script.indexOf('const cityModel='),script.indexOf('const fileInput='))+
  ';return {cityModel,cityPredict,cityFeatures,sampleGrid,cityRanking,photoQuality}')()
-const report=JSON.parse(fs.readFileSync(__dirname+'/city_metrics.json'))
+const report=JSON.parse(fs.readFileSync(__dirname+'/../model/city_metrics.json'))
 assert.deepEqual(cityModel.labels,report.labels)
 assert.equal(cityModel.weights.length,3)
 const ids=['train','validation','test'].flatMap(key=>report[key].sceneIds)
@@ -36,7 +36,7 @@ assert(sampleFeatures.every(Number.isFinite))
 assert(cityModel.weights.every(w=>w.length===sampleFeatures.length+1&&w.every(Number.isFinite)))
 assert.throws(()=>cityFeatures([]))
 console.log('Sampling, feature count, split isolation and model shape passed')
-const cache=__dirname+'/.fog-cache/'+report.dataset+'.rgb'
+const cache=__dirname+'/../.fog-cache/'+report.dataset+'.rgb'
 if(fs.existsSync(cache)){
  const bytes=fs.readFileSync(cache)
  const matrix=cityModel.labels.map(()=>[0,0,0])

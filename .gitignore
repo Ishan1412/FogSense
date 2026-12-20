@@ -16,3 +16,20 @@ test-photos/
 
 # Generated, independently validated public demo
 /dist/
+
+# Development tools, local instructions and recording assets
+.kiro/
+.codex/
+.agents/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+/setup-aws.sh
+/demo/prompter.html
+/demo/narration.md
+/demo/*.wav
+/demo/*.m4a
+/demo/*.mp3
+.DS_Store
+/demo/*.mp4
+/demo/*.srt

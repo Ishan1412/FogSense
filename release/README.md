@@ -5,9 +5,9 @@ The recording uses the sample edition. The full suburban feed stays private. Bui
 ```sh
 python3 transit/embed.py
 python3 release/build.py
-node test_release.js
+node tests/test_release.js
 cfn-lint -r ap-southeast-2 -t dist/stack.json
-FIREFOX_BIN=/path/to/firefox python3 test_ui.py
+FIREFOX_BIN=/path/to/firefox python3 tests/test_ui.py
 ```
 
 Open [FogSense-sample.html](../demo/FogSense-sample.html) directly from disk. The Metro graph downloads from the page without a server. The app defaults to the example Monday even after that date. The browser-only button says **Compare starts**. It computes the seven alternatives locally.

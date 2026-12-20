@@ -2,12 +2,12 @@
 // against a forward-only search starting one minute later.
 'use strict'
 const assert=require('node:assert/strict')
-const graph=require('./transit/network.json')
-const feed=require('./transit/suburban.json')
-const {suburbanRuns,suburbanIndex}=require('./transit/connections')
-const {commuteCalendar,outdoorChecks}=require('./transit/trip-tools')
-const {next}=require('./transit/router')(graph)
-const {plan,places,previous,validDay}=require('./transit/commute')(graph,feed,suburbanRuns,next)
+const graph=require('../transit/network.json')
+const feed=require('../transit/suburban.json')
+const {suburbanRuns,suburbanIndex}=require('../transit/connections')
+const {commuteCalendar,outdoorChecks}=require('../transit/trip-tools')
+const {next}=require('../transit/router')(graph)
+const {plan,places,previous,validDay}=require('../transit/commute')(graph,feed,suburbanRuns,next)
 const day='2026-12-18'
 const base={from:'r:sonipat',to:'p:iiit',date:day,deadline:600,buffer:10,delay:15,pace:70,maxWalk:1400}
 const sample=changes=>plan({...base,...changes})

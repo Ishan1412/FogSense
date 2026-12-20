@@ -61,13 +61,15 @@ fi
 sam --version
 sam build --template-file "$work/template.yaml" --build-dir "$work/build"
 if [[ ${1:-} == --validate ]]; then
-    python3 -m unittest -v
-    node test_browser.js
-    node test_planner.js
-    node test_transit.js
-    node test_commute.js
-    node test_alerts.js --sam-build "$work/build/Monitor/index.js"
-    cfn-lint -r "$AWS_REGION" -t "$work/template.yaml" FogSense.json
+    python3 -m unittest discover -s tests -v
+    node tests/test_browser.js
+    node tests/test_planner.js
+    node tests/test_transit.js
+    node tests/test_commute.js
+    node tests/test_alerts.js --sam-build "$work/build/Monitor/index.js"
+    python3 release/build.py
+    node tests/test_release.js
+    cfn-lint -r "$AWS_REGION" -t "$work/template.yaml" FogSense.json dist/stack.json
     # Invoke the built handler with API Gateway events, without Docker or a network.
     python3.12 -I - "$work/build/FogSense" <<'PY'
 import json

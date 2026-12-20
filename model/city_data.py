@@ -10,7 +10,7 @@ import time
 
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 LABELS = ('No_Fog', 'Medium_Fog', 'Dense_Fog')
 CACHE = ROOT / '.fog-cache'
 GRID = (128, 64)
@@ -51,7 +51,7 @@ def sample(archive, name):
 def prepare():
     path = next((ROOT/n for n in ('archive (1).zip','archive(1).zip') if (ROOT/n).exists()),None)
     if path is None:
-        raise FileNotFoundError('Place archive (1).zip beside city_data.py')
+        raise FileNotFoundError('Place archive (1).zip in the project root')
     CACHE.mkdir(exist_ok=True)
     with ZipFile(path) as archive, ThreadPoolExecutor(max_workers=2) as pool:
         names = [f'Foggy_Cityscapes/{label}/{i:03}.png' for label in LABELS for i in range(1,501)]

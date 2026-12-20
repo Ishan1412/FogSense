@@ -33,7 +33,7 @@ class PageTests(unittest.TestCase):
         self.assertEqual(doc.network_scripts, [])
         self.assertEqual(len(doc.ids), len(set(doc.ids)))
         for source in ('watch.js', 'ui.js', 'discovery.js', 'trip-map.js', 'trip-tools.js', 'resilience.js', 'trip-ui.js'):
-            code = (Path(__file__).parent / 'transit' / source).read_text()
+            code = (Path(__file__).resolve().parents[1] / 'transit' / source).read_text()
             for key in re.findall(r"(?:\$|by)\('([a-zA-Z][a-zA-Z0-9]*)'\)", code):
                 self.assertIn(key, doc.ids, source)
 
@@ -46,5 +46,5 @@ class PageTests(unittest.TestCase):
     def test_embedded_data(self):
         for key, filename in [('replay-data', 'replay'), ('nr-data', 'suburban'), ('ncr-data', 'network')]:
             content = home().split(f'id="{key}">', 1)[1].split('</script>', 1)[0]
-            src = Path(__file__).parent / 'transit' / f'{filename}.json'
+            src = Path(__file__).resolve().parents[1] / 'transit' / f'{filename}.json'
             self.assertEqual(json.loads(content), json.loads(src.read_text()))

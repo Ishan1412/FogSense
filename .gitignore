@@ -1,23 +1,7 @@
-__pycache__/
-*.pyc
-.aws/
-.aws-sam/
+# Local tools and credentials
 .env*
 .venv/
-
-archive*.zip
-.fog-cache/
-test-photos/
-
-# Generated cloud template and retired photo experiment
-/FogSense.json
-/baseline.json
-/train_baseline.py
-
-# Generated, independently validated public demo
-/dist/
-
-# Development tools, local instructions and recording assets
+.aws/
 .kiro/
 .codex/
 .agents/
@@ -25,11 +9,29 @@ AGENTS.md
 CLAUDE.md
 GEMINI.md
 /setup-aws.sh
+.DS_Store
+
+# Generated files
+__pycache__/
+*.pyc
+.aws-sam/
+/FogSense.json
+/dist/
+
+# Local datasets and experiments
+archive*.zip
+.fog-cache/
+test-photos/
+/baseline.json
+/train_baseline.py
+
+# Recording materials and downloads
+/FogSense-Downloads/
+/FogSense*.zip
 /demo/prompter.html
 /demo/narration.md
 /demo/*.wav
 /demo/*.m4a
 /demo/*.mp3
-.DS_Store
 /demo/*.mp4
 /demo/*.srt

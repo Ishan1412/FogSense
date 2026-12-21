@@ -12,7 +12,7 @@ for(const name of fs.readdirSync(__dirname+'/../transit').filter(n=>/\.(js|html|
  assert(raw.includes(fs.readFileSync(__dirname+'/../transit/'+name,'utf8').trim()),'Run python3 transit/embed.py after editing '+name)
 }
 assert.equal(Object.keys(graph.stations).length,288)
-assert.equal(feed.trips.length,400)
+assert.deepEqual(feed,require('../release/sample.json'))
 for(const id of Object.keys(graph.stations)){
  if(id==='vaishali')continue
  for(const [start,finish] of [['vaishali',id],[id,'vaishali']]){
@@ -41,25 +41,33 @@ assert.equal(next([[30]],31,false),Infinity)
 const {services,options}=suburbanIndex(feed)
 const rows=services(day)
 const optionsFor=(a,b)=>options(rows,a,b,0,1440)
-const a=optionsFor('sonipat','old_delhi').find(r=>r.train==='64002')
+const a=optionsFor('sonipat','old_delhi').find(r=>r.train==='F102')
 const second=optionsFor('old_delhi','ghaziabad')
-const b=second.find(r=>r.train==='64406')
+const b=second.find(r=>r.train==='F201')
 const report={arrival:a.arrive,departure:b.start,delay:30,age:12,minimum:5,maximum:15,now:495,cancelled:false}
 const risk=transferRisk(report)
 assert.deepEqual([risk.level,risk.slack,risk.ready],['tight',-5,565])
-assert.equal(backupServices(second,b,risk)[0].train,'64903')
+assert.equal(backupServices(second,b,risk)[0].train,'F202')
 const miss=transferRisk({...report,delay:45,age:2})
 assert.equal(miss.level,'miss')
-assert.equal(backupServices(second,b,miss)[0].train,'64404')
+assert.equal(backupServices(second,b,miss)[0].train,'F203')
 assert.equal(transferRisk({...report,delay:0,age:0}).level,'room')
 assert.equal(transferRisk({...report,delay:0,age:20}).level,'stale')
 assert.equal(transferRisk({...report,now:560}).level,'past')
 assert.equal(transferRisk({...report,cancelled:true}).level,'cancelled')
 assert.equal(backupServices([],b,risk).length,0)
-assert(optionsFor('ghaziabad','old_delhi').some(r=>r.start===130))
-assert(optionsFor('ghaziabad','old_delhi').some(r=>r.arrive>1440))
+// A weekday train crosses midnight and appears on the next day's board.
+const overnightIndex=suburbanIndex({...feed,trips:[
+ ['N1','1111100',[['ghaziabad',1430,1430],['sahibabad',1450,1452],['old_delhi',1470,1470]]]
+]})
+const nightRows=overnightIndex.services(day)
+const late=nightRows.find(r=>r.from==='ghaziabad'&&r.to==='old_delhi')
+assert.equal(late.arrive,1470)
+const continuation=overnightIndex.services('2026-12-19')
+assert.deepEqual(continuation.filter(r=>r.start<1440).map(r=>[r.start,r.arrive,r.serviceDate]),[[12,30,day]])
+assert.equal(overnightIndex.services('2026-12-20').some(r=>r.start<1440),false)
 assert.equal(services('2028-01-02').length,0)
-assert.notEqual(services('2026-12-20').length,rows.length)
+assert.equal(services('2026-12-20').length,rows.length)
 const drive=roadSample({code:'Ok',routes:[{geometry:{coordinates:[[77,28],[78,29],[79,30]]},duration:1200,distance:12345,legs:[{annotation:{duration:[300,900]}}]}]},['A',28,77],['B',30,79])
 assert.deepEqual(drive.stops[1].slice(1),[29,78,.25])
 assert.equal(drive.minutes,20)
@@ -76,7 +84,7 @@ for(const step of replay.steps){
 }
 const {fallback}=require('../transit/router')(graph)
 const alt=(start,pace=70)=>fallback(feed.stops.old_delhi,feed.stops.ghaziabad,start,day,pace)
-assert.equal(alt(560).arrival,666)
+assert.equal(alt(560).arrival,665)
 assert(alt(560,50).arrival>=alt(560).arrival)
 assert.equal(alt(1439),null)
 assert.equal(alt(2000).dayOffset,1440)
@@ -106,8 +114,7 @@ const {suburbanRuns,delayChoice}=require('../transit/connections')
 const {findJourneys}=require('../transit/finder')
 const idx=suburbanIndex(feed)
 const runs=suburbanRuns(feed.trips)
-assert.equal(runs.length,195)
-assert.equal(feed.trips.length,400)
+assert.equal(runs.length,15)
 assert.deepEqual(idx.services('2026-02-31'),[])
 assert.deepEqual(idx.services('2027-02-29'),[])
 const record=(id,days,stops)=>[id,days,stops.map(([name,t])=>[name,t,t])]
@@ -116,25 +123,26 @@ const change=(station,minute,days='1111111')=>record('100',days,[[station,minute
 for(const r of [change('B',14),change('B',26),change('B',17,'0000011'),change('D',16)])assert.equal(suburbanRuns([baseTrain,r]).length,2)
 assert.deepEqual(suburbanRuns([change('B',16),baseTrain])[0][2][1],['B',15,16])
 const find=(fields={})=>findJourneys(rows,{from:'sonipat',to:'ghaziabad',after:390,...fields})
-const direct=find()[0]
-assert.deepEqual([direct.one.train,direct.start,direct.arrive,direct.two],['64472',412,550,null])
-assert.equal(idx.stops(direct.one).length,19)
-assert.deepEqual(idx.stops(direct.one).find(s=>s.id==='new_delhi'),{id:'new_delhi',arrive:496,leave:498})
-assert.equal(find({mode:'direct'}).length,2)
-assert.equal(find({before:549}).length,0)
-assert.equal(find({before:550}).length,1)
-assert.equal(find({after:420,mode:'late'})[0].start,1100)
+const directTrips=find({to:'old_delhi',mode:'direct'})
+const direct=directTrips[0]
+assert.deepEqual([direct.one.train,direct.start,direct.arrive,direct.two],['F101',412,492,null])
+assert.equal(idx.stops(direct.one).length,4)
+assert.deepEqual(idx.stops(direct.one)[1],{id:'narela',arrive:431,leave:432})
+assert.equal(directTrips.length,4)
+assert.equal(find({mode:'direct'}).length,0)
+assert.equal(find({before:606}).length,0)
+assert.equal(find({before:607}).length,3)
+assert.equal(find({after:420,mode:'late'})[0].start,533)
 assert.equal(find({to:'sonipat'}).length,0)
 assert.equal(find({walk:0}).length,0)
-for(const [reserve,service,slack] of [[0,'64406',25],[25,'64406',25],[26,'64903',35],[45,'64404',55]]){
- const trip=find({after:420,reserve})[0]
- assert.equal(trip.one.train,'64002')
+for(const [reserve,service,slack] of [[0,'F201',25],[25,'F201',25],[26,'F202',35],[45,'F203',55]]){
+ const trip=find({after:420,reserve}).find(t=>t.one.train==='F102')
+ assert.ok(trip,'F102 should have a connection with '+reserve+' minutes in reserve')
  assert.equal(trip.two.train,service)
  assert.equal(trip.tolerance,slack)
 }
-const late=rows.find(r=>r.from==='old_delhi'&&r.start<1440&&r.arrive>=1440)
-assert(find({from:late.from,to:late.to,after:late.start,before:late.arrive,mode:'direct'}).some(x=>x.start===late.start))
-for(const [from,to] of [['new_delhi','ghaziabad'],['sonipat','ghaziabad'],['gurugram','sonipat'],['ghaziabad','mathura'],['palwal','new_delhi']]){
+assert(findJourneys(nightRows,{from:late.from,to:late.to,after:late.start,before:late.arrive,mode:'direct'}).some(x=>x.start===late.start))
+for(const [from,to] of [['narela','ghaziabad'],['sonipat','ghaziabad'],['ghaziabad','sonipat'],['sahibabad','narela'],['old_delhi','sonipat']]){
  const trips=find({from,to,walk:12,reserve:15})
  assert(trips.length>0,from+' to '+to)
  const seen=new Set()
@@ -149,10 +157,10 @@ for(const [from,to] of [['new_delhi','ghaziabad'],['sonipat','ghaziabad'],['guru
 }
 const alternatives=second.filter(r=>r.start>b.start)
 const trial=(delay,cancelled=false,options=alternatives)=>delayChoice(a,b,options,{now:495,delay,maximum:15,allowance:0,cancelled})
-assert.equal(trial(25).next.train,'64406')
-assert.equal(trial(26).next.train,'64903')
-assert.equal(trial(36).next.train,'64404')
-assert.equal(trial(0,true).next.train,'64903')
+assert.equal(trial(25).next.train,'F201')
+assert.equal(trial(26).next.train,'F202')
+assert.equal(trial(36).next.train,'F203')
+assert.equal(trial(0,true).next.train,'F202')
 assert.equal(trial(0,true,[]).next,undefined)
 console.log('Passed through trains, transfer search, deadlines, delay margins, overnight trips and alternate trains')
 const {railForecast}=require('../transit/finder')
@@ -163,7 +171,10 @@ assert.deepEqual(railForecast([{...wx,hourly_units:{visibility:'km'}}],[{at:1440
 console.log('Passed per-station forecast interpolation, midnight and missing data')
 
 const laterPick=trial(120)
-assert.equal(laterPick.next.train,'64112')
-assert.equal(laterPick.next.arrive,754)
-assert.deepEqual(backupServices(alternatives,b,{ready:650}).slice(0,2).map(r=>r.train),['64112','64434'])
+assert.equal(laterPick.next.train,'F205')
+assert.equal(laterPick.next.arrive,729)
+// An express can overtake a local. Prefer the earliest arrival even if it leaves later.
+const express=[{train:'Local',start:655,arrive:740},{train:'Express',start:666,arrive:725}]
+assert.deepEqual(backupServices(express,b,{ready:650}).map(r=>r.train),['Express','Local'])
+assert.equal(trial(120,false,express).next.train,'Express')
 console.log('Passed faster later departures in the backup list and delay preview')

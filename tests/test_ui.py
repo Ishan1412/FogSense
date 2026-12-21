@@ -53,7 +53,7 @@ def run(firefox, width, sample=False):
                     time.sleep(0.2)
                 if messages != [f'FogSense UI passed at {width}px']:
                     raise RuntimeError(messages or output[-1500:] or 'No browser test result')
-                print('Sample' if sample else 'Full', messages[0], flush=True)
+                print('Sample' if sample else 'Root', messages[0], flush=True)
             finally:
                 try:
                     browser.wait(timeout=2)

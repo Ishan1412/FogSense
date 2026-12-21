@@ -10,7 +10,7 @@ node tests/test_release.js
 
 Open [FogSense-sample.html](../demo/FogSense-sample.html) in a browser. **Reset example** returns to the trip on 21 December 2026. **Compare starts** runs locally.
 
-The [builder](build.py) replaces the private suburban timetable with [15 fictional trains](sample.json), updates the delay replay and separates saved trips from the full planner. The sample includes a download of the Metro graph under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors and India Metro. Share only the sample HTML. This public repository does not include the original suburban timetable. The root page uses the same fictional timetable.
+Both pages use the same [15 fictional trains](sample.json). The [builder](build.py) packages the example, keeps saved trips separate from the root page and adds an offline download of the Metro graph under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors and India Metro.
 
 ## AWS demo
 
@@ -25,4 +25,4 @@ On 20 December 2026, API Gateway routed requests to a Node.js 22 Lambda function
 
 The [release test](../tests/test_release.js) verifies the embedded timetable, reconstructs the packaged handler and compares its output with the [recorded request and response](../demo/aws-check.json). Trip times are minutes after midnight IST.
 
-The build also writes `dist/function/index.js`, `dist/stack.json` and `dist/parameters.json`. The recorded deployment used direct service calls. The generated CloudFormation template was linted locally and did not deploy successfully. The optional [email watch](../docs/guide.md#email-watch) runs separately.
+The build also writes `dist/function/index.js`, `dist/stack.json` and `dist/parameters.json`. The recorded deployment used direct service calls. The generated CloudFormation template was linted locally and did not deploy successfully. The optional [email watch](../docs/guide.md#email-watch) is tested separately with simulated station reports.

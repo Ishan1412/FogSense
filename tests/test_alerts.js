@@ -6,7 +6,7 @@ const {createRequire}=require('node:module')
 const {run,journey,summarize}=require('../alerts')
 const {Resources}=require('../FogSense.json')
 const trip={date:'2026-12-18',from:'sonipat',via:'old_delhi',to:'ghaziabad',
- first:'64002-430',second:'64406-560',minimum:5,maximum:15}
+ first:'F102-430',second:'F201-560',minimum:5,maximum:15}
 const at=time=>Date.parse(trip.date+'T'+time+':00+05:30')
 let now=at('08:15'),calls=0,record,board
 const messages=[]
@@ -22,8 +22,8 @@ async function capture(time,expected,age){
 function fixture(eta,second='upcoming'){
  const row=(number,stop,live)=>({train:{number},stop:{...stop,day:1,isHalt:true},live:{...live,startDate:trip.date}})
  return {success:true,meta:{timestamp:new Date(now).toISOString()},data:{station:{code:'DLI'},trains:[
-  row('64002',{arrival:'08:35'},{type:'upcoming',expectedArrivalTime:new Date(at(eta)).toISOString()}),
-  row('64406',{departure:'09:20'},{type:second})]}}
+  row('F102',{arrival:'08:35'},{type:'upcoming',expectedArrivalTime:new Date(at(eta)).toISOString()}),
+  row('F201',{departure:'09:20'},{type:second})]}}
 }
 const j=journey(trip,now)
 assert.throws(()=>journey({...trip,via:'other'},now))
@@ -45,13 +45,13 @@ for(const change of [
 }
 assert.equal(summarize(j,fixture('08:35','cancelled'),now).level,'cancelled')
 assert.equal(summarize(j,fixture('08:35','departed'),now).level,'departed')
-assert.equal(summarize(j,fixture('10:35'),now).backup,'64112')
+assert.equal(summarize(j,fixture('10:35'),now).backup,'F205')
 const noBackup=fixture('09:05')
-noBackup.data.trains.push({train:{number:'64903'},stop:{day:1,isHalt:true,departure:'09:30'},
+noBackup.data.trains.push({train:{number:'F202'},stop:{day:1,isHalt:true,departure:'09:30'},
  live:{type:'cancelled',startDate:trip.date}})
 const alternative=summarize(j,noBackup,now)
-assert.deepEqual(alternative.excluded,['64903-570'])
-assert.equal(alternative.backup,'64404')
+assert.deepEqual(alternative.excluded,['F202-570'])
+assert.equal(alternative.backup,'F203')
 const incomplete=fixture('09:20')
 incomplete.data.trains.pop()
 assert.equal(summarize(j,incomplete,now).level,'unknown')
@@ -122,12 +122,12 @@ async function test(){
  now=at('08:25');board=fixture('09:05')
  board.meta.timestamp=new Date(now-12*60000).toISOString()
  await Promise.all([tick(),tick()]);assert.equal(calls,2)
- assert.equal(messages.length,1);assert.match(messages[0],/Tight connection.*64903/)
+ assert.equal(messages.length,1);assert.match(messages[0],/Tight connection.*F202/)
  await capture('08:25','tight',12)
  now=at('08:30');await tick();assert.equal(messages.length,1)
  now=at('08:35');board=fixture('09:20')
  board.meta.timestamp=new Date(now-2*60000).toISOString()
- await tick();assert.equal(messages.length,2);assert.match(messages[1],/Likely missed.*64404/)
+ await tick();assert.equal(messages.length,2);assert.match(messages[1],/Likely missed.*F203/)
  assert.equal(JSON.parse((await request('status')).body).level,'miss')
  await capture('08:35','miss',2)
  now=at('08:40');board=undefined;await tick()

@@ -53,44 +53,19 @@ node tests/test_alerts.js
 
 - **Browser tests** · `python3 tests/test_ui.py` checks both editions in Firefox at 320, 360, 768 and 1280 pixels. Set `FIREFOX_BIN` if needed.
 - **Full validation** · `bash run-local.sh --validate` runs the Python and Node.js tests, builds both SAM handlers and lints the templates. It also needs Python 3.12, SAM CLI and cfn-lint. It simulates alerts, including a station outage, without deploying or sending email.
-- **Local server** · `python3 app.py` serves the full planner at [127.0.0.1:8080](http://127.0.0.1:8080/). To test the SAM build, run `bash run-local.sh` with Python 3.12 and venv. It installs SAM CLI if missing and uses Docker on port 3000 when available. Use `--python` to serve the build on port 8080 without Docker.
+- **Local server** · `python3 app.py` serves the root page at [127.0.0.1:8080](http://127.0.0.1:8080/). To test the SAM build, run `bash run-local.sh` with Python 3.12 and venv. It installs SAM CLI if missing and uses Docker on port 3000 when available. Use `--python` to serve the build on port 8080 without Docker.
 
-## Station lookup
+## Station lookup and email watch
 
-For **My journey → Check station now**, start the local server with a [RailRadar key](https://railradar.in/docs/quickstart). Keep the key out of Git and browser code.
+The public example uses fictional train numbers, so live station checks and email watches are hidden. Try **Fog Mode** to replay a delay or enter your own update. The replay sends no email.
 
-```bash
-read -rsp 'RailRadar API key (hidden) ' RAILRADAR_API_KEY
-echo
-export RAILRADAR_API_KEY
-python3 app.py
-unset RAILRADAR_API_KEY
-```
-
-Open [127.0.0.1:8080](http://127.0.0.1:8080/). During the final hour before a connection, the server checks the [station board](https://railradar.in/docs/station-live-board) against both trains, their service dates and scheduled times. An incomplete or stale board cannot confirm an on-time connection. Manual updates remain available.
-
-## Email watch
-
-The optional private stack supports one journey and one confirmed inbox. The offline release has no email service. The generated template embeds the private timetable, so check redistribution terms before hosting.
-
-1. Confirm Sydney (`ap-southeast-2`) in [AWS Settings](https://settings.aws.com/) → View all projects → Overview → Additional Info → Region. Check the plan and spend status under Billing.
-2. Run `python3 package_demo.py` and `node tests/test_alerts.js`. Use the generated `FogSense.json` in CloudFormation. The base template alone omits the monitor.
-3. Set `AlertEmail`, `RailRadarKey` and a separate random `WatchCode` of 24–100 letters, digits, hyphens or underscores. Anyone with the code can manage the watch. Administrators with Lambda configuration access can read the secrets.
-4. Confirm the SNS subscription, open the stack’s `DemoURL` and choose **My journey → Start email watch** for a connection in the next 48 hours.
-
-EventBridge triggers a check every five minutes. Lambda reads the watch from DynamoDB, polls RailRadar during the last hour and sends changes through SNS. **Stop email watch** clears the journey. The schedule and endpoint can still incur charges. Delete the stack when finished and check for retained logs and uploads.
+The [monitor](../alerts.js) checks the train number, service date, stop and scheduled time before using a station report. The [alert tests](../tests/test_alerts.js) simulate station boards, scheduled checks, storage and email delivery. They cover a tight connection, a missed train, a station outage and recovery. No credentials are needed.
 
 ## Timetables
 
-The full planner uses two [India GTFS snapshots](https://github.com/reclaimchennai/India_GTFS/tree/main/delhi). Their common date range is 7 December 2026 through 4 December 2027. Neither includes live running status or holiday exceptions.
+The combined planner covers 7 December 2026 through 4 December 2027. It uses scheduled times and simulated delays.
 
-- **Suburban rail** · The [fixture](../transit/suburban.json) has 15 fictional trains for the public demo. No full timetable is distributed in this repository.
-- **Metro and Namo Bharat** · The [288-station graph](../transit/network.json) is available under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors and India Metro.
+- **Suburban rail** · The [sample](../transit/suburban.json) contains 15 fictional trains serving six stations.
+- **Metro and Namo Bharat** · The [288-station graph](../transit/network.json) comes from [India GTFS](https://github.com/reclaimchennai/India_GTFS/tree/main/delhi), © OpenStreetMap contributors and India Metro under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).
 
-Only run the importers to rebuild the snapshots. Each verifies the archive’s SHA-256 digest.
-
-```sh
-python3 transit/import_gtfs.py /path/to/metro-india-metro.zip
-python3 transit/import_suburban.py /path/to/suburban-rail.zip
-python3 transit/embed.py
-```
+The timetable importers are optional. Running the suburban importer replaces the fictional data used by the demo tests. Keep any privately sourced timetable out of public builds.

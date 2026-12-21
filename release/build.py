@@ -28,14 +28,14 @@ def build():
     page = replace_data(page, 'replay-data', json.loads(replay))
     page = page.replace('</header>', '''</header>
 <div class="sampleNotice"><b>Winter demo</b> · F-series trains and delays are fictional. Check official times before travel. · <a href="metro" target="_blank" rel="noopener">Metro data (ODbL)</a></div>''')
-    page = page.replace('Community timetables for', 'Sample rail services and Metro schedule for')
     page = page.replace('4 December 2026 to 4 December 2027','7 December 2026 to 4 December 2027')
     page = page.replace('fogsense.saved.v1','fogsense.example.saved.v1').replace('fogsense.commute.v1','fogsense.example.commute.v1')
     page = page.replace('Replayed from a local test of the AWS Lambda handler. No email is sent.', 'Illustration based on a local AWS Lambda test. No email is sent.')
-    page = page.replace('India GTFS / Northern Railway suburban timetable</a> · 4 Dec 2026', 'Metro data source</a> · Fictional rail timetable · 7 Dec 2026')
     page = page.replace('Saved trips and email watches stay unchanged.', 'Saved trips stay unchanged.')
     page = page.replace('href="metro"', 'href="/demo/metro"')
-    assert (SRC / 'suburban.json').read_text().strip() not in page
+    embedded = page.split('id="nr-data">', 1)[1].split('</script>', 1)[0]
+    if json.loads(embedded) != feed:
+        raise ValueError('The release must only contain the fictional rail timetable.')
     assert '64002-430' not in page and '64406-560' not in page
     (DEST / 'index.html').write_text(page)
     # Distribution copy for opening directly from disk after the demo is retired.
